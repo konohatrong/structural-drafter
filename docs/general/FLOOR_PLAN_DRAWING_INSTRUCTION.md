@@ -83,13 +83,15 @@ Worked example: NSO 3102 A29, LOWER ROOF BEAM PLAN and LOWER STEEL ROOF FRAMING 
 ### FP1.2 Plans on a sheet [OFFICE]
 - Up to **two plans per A1 sheet**, one above the other, as SSK S1-02 and S1-03 do. A long building at 1:100 fills
   the width; a third plan never fits.
-- **Every plan of the set sits at the same place relative to its grid**, sheet after sheet: grid 1 / grid A at the
-  same paper position in the upper slot and in the lower slot. Plans then overlay sheet to sheet, and the grid
-  bubbles and grid dimensions line up across the set.
+- **The plan is centred on its sheet** (user, 2026-11-19, NSO markup of A64: "all plan align middle center"). The
+  plans of the sheet, their titles and the legend and table under them form one block, centred across the drawing
+  area (frame to title strip) and up and down. Two plans on a sheet keep grid 1 in line; their common extent is
+  centred. This replaces the older rule that put grid 1 / grid A at one paper position on every sheet (2026-10-17).
+  Worked example: NSO `nso_sheets.build` (`legend_h`, `table_h`).
 - Plans are drawn in model space at full size (1 unit = 1 mm) and each plan has its own model-space place; the sheet
   shows it through a viewport at 1:100, or the plan is drawn at sheet position for a model-space sheet. Never move,
   rotate or rescale one plan relative to its grid.
-- A sheet with one plan keeps the empty slot for the legend, notes and key plan; it does not enlarge the plan.
+- A sheet with one plan does not enlarge the plan to fill the sheet.
 
 ### FP1.3 Scale [EIT §5]
 - Plans 1:100. An enlarged part (stair core, lift pit, a congested corner) 1:50, as its own view with a title and a
@@ -118,8 +120,8 @@ Worked example: NSO 3102 A29, LOWER ROOF BEAM PLAN and LOWER STEEL ROOF FRAMING 
   revision row is a missing record.
 - **Drawing numbers**: the project's series (SSK `S1-01 … S1-04`, ST discipline) or EIT §13
   `PPPP-ST-3xxx-G-RR`: one scheme per set (open, D4).
-- **Furniture on every plan sheet**: north arrow (FP14.3), legend (FP14.1), plan notes (FP14.2), key plan when the
-  building has parts or phases. Placed in the free slot, never over the plan.
+- **Furniture on every plan sheet**: north arrow (FP14.3), legend (FP14.1), the sheet's table (FP14.2), key plan
+  when the building has parts or phases. Placed under the plan title, never over the plan; no plan notes (FP14.2).
 
 ---
 
@@ -344,7 +346,8 @@ above is continuous; what lies below the slab is hidden.
 - **Perimeter beams flush with the column face** (user, 2026-10-07: "align building perimeter beam edge to column
   edge"): a beam on the building outline has its outer face on the outer face of the columns - its axis moves out by
   (column - beam width) / 2 - so the facade line is straight; inner beams stay centred on the grid. The outer face is
-  then the slab edge (continuous), the inner face hidden under the slab. State it in the plan notes. Worked example:
+  then the slab edge (continuous), the inner face hidden under the slab. State it in the general notes (no plan
+  notes, FP14.2). Worked example:
   BANWA2 S-102 / S-103 (`bw_plans.building_outline`, `flush`: C1 450, B 400 out by 25 mm, B6 / RB1 300 by 75 mm).
   Again on IHR draft A2 (user, 2026-11-22: "align perimeter beam at outermost column face also slab edge align the
   same, this apply to every floor"): A2 had every perimeter beam centred on the grid. Apply it on every plan from the
@@ -423,6 +426,28 @@ above is continuous; what lies below the slab is hidden.
     purlin line should not been cutted"): the purlin lines run through, unbroken, and the rafter's lines are broken
     under each purlin (the member below is left out where covered). Worked example: NSO 3103 lower roof (SB3) and
     3106 roof (SB1) A45 (`nso_plans.plan_view`).
+    - Only the rafter's **side lines** stop, at the purlin edges. No end line is drawn across the rafter at a purlin,
+      and none is doubled on the purlin's edge, so the purlin reads as one member lying on top (user, 2026-11-08, NSO
+      markup of A53: "rafter line should not show at purlin crossing line on rafter"). Draw the rafter outline less
+      the purlins, not the outline of the rafter pieces: `rafter.boundary.difference(purlins.buffer(1))`, not
+      `rafter.difference(purlins).boundary`. The rafter's true ends (eave, gutter post) keep their end line. Worked
+      example: NSO 3103 / 3106 A54.
+    - **Purlins run to the eave** (user, 2026-11-08, NSO markup of A54: "do we need addition row of purlin here?").
+      A purlin row at a fixed pitch can stop a whole pitch short of the rafter ends. Add an eave purlin over the
+      rafter end (or its gutter post), so neither rafter nor sheet runs on unsupported past the last purlin; the
+      sheet's overhang limit is the manufacturer's (TBC). The plan, the section and its details take the purlin
+      positions from **one list**; on NSO the plan and the section had started their rows 0.25 m apart. Worked
+      example: NSO 3106 / 3201 A55 (`layout.PURLIN_Y`).
+    - **A purlin on every free roof edge** (user, 2026-11-19, NSO markup of A68: "add one more purlin at perimeter"):
+      besides the eave purlin over the rafter ends, the outer edge of each roof (a lower roof's eave line, the rear
+      edge beyond the gutter posts) gets a purlin at the end of the steel, so the sheet edge is held. On NSO the rear
+      one sits on the gutter bracket ends (`layout.EDGE_PURLIN`, its seat TBC), the lower roofs' on their eave lines
+      (`layout.LR_PURLINS`); plan, section and bill read the same lists.
+    - **Purlins are marked on themselves** (user, 2026-11-19, NSO markup of A67: "put purlin mark on purlin",
+      "delete this note and put purlin mark"): on a roof framing plan each purlin carries its mark (P1) just above its
+      line, in one clear bay (each roof zone), with no leader and no pitch note; the section and size are in the steel
+      member schedule (FP14.2) and, on the roof section, in one leader to a purlin: "P1 LC 125x50x20x3.2 @ 1000
+      (MAX)". Worked example: NSO 3103 / 3106 / 3201 A68 (`nso_plans.purlin_mark`).
   - **Tie rods**: one line each on the grid linetype with their own pen (`S-ROD`), never merged with the other rod of a
     cross (user, 2026-10-06).
   - **Purlins on a row with a post** stand **beside the post**, flange edge on the post face, on the down-slope side
@@ -453,11 +478,20 @@ above is continuous; what lies below the slab is hidden.
 
 ### FP9.4 Openings and voids
 - Outline plus an **X** across the void, and a label: `OPENING`, `LIFT`, `STAIR`, `VOID (DOUBLE HEIGHT)`, `SHAFT`
-  [EIT; REC labels]. A void without a label is a question on site.
+  [EIT; REC labels]. A void without a label is a question on site. Exception: a level with no floor (a roof beam
+  level, every panel open) shows the X only, no "VOID" in each panel (user, 2026-11-19, NSO markup of A68: "delete
+  note 'void'"), and every bay open to below gets its X - on a lower roof beam plan too, bay by bay between the beams
+  up to the beam where the floor below ends (markup of A69: "add void cross symbol where are void"; NSO 3103).
 - The outline is the slab edge (`S-EDGE_SLAB`, continuous); **the X is on the grid linetype in grey** (`S-OPEN`,
   CENTER, colour 8) (user, 2026-10-06: "add cross symbol for opening area with grid line linetype colour 8").
 - **The void is the architect's opening, bounded by the faces of the beams round it**, not the whole grid bay
   (user, 2026-10-17, NSO: the engineer's DWG edit of A8; FP13.7 rules 5 - 6).
+- **Check every AR floor opening against the framing** (user, 2026-11-22, NSO: "check for opening on floor slab
+  solid line with grid grey x cross showing floor opening. supported frame can proposed"): list the AR's voids,
+  shafts and stair wells level by level (its "โล่ง" / "VOID" / "SHAFT" labels), confirm each is drawn (outline
+  continuous, grey X, label), and that a beam runs under every edge; an edge with no beam gets a proposed trimmer
+  beam on the plan. NSO 691103: the stair 4 - 5 / C - D, the entrance hall void, the F - G bays and the side bands,
+  every edge on a beam.
 
 ### FP9.5 Steps in a slab
 - The line of the step continuous, the **step symbol** (office `Sym-Step`: the step height, `UPPER FLOOR` /
@@ -488,6 +522,11 @@ above is continuous; what lies below the slab is hidden.
   label is unexplained (SSK).
 - Movement or isolation joints: drawn on **every plan** where they occur, with the width ("ISOLATION JOINT 25 mm") and
   a callout to the joint detail (SSK: joint at grids 6 – 7 labelled on the ground floor only).
+- A slab on ground beside the building (footpath, apron, terrace) is **isolated from every column it touches**
+  (user, 2026-11-27, markup of NSO A81: "GS isolated from pier"): a diamond isolation joint round the column,
+  half-diagonal = column (or base piece) + 150 so it clears the corners by ≥ 100 mm, drawn inside the slab only, one
+  callout to the standard detail per slab zone (NSO 3102: diamonds at 1/F, 1/G, 2/G, 7/F, 7/G, 8/F, 8/G, tag
+  "IJ (STR-ST-1126/3)" in the side strips; `nso_plans.footpath_ij`). Along the building's beams: IJ (STR-ST-1126/1).
 
 ### FP9.8 What a structural plan does not show
 - Furniture, doors, sanitary fittings, room names: only as the AR background (FP15), never as structural lines.
@@ -649,8 +688,8 @@ above is continuous; what lies below the slab is hidden.
 - **Steel columns and stub columns starting above the foundation** (user, 2026-10-18, NSO markup of A25: "SC2 anchor
   to bottom right on plan"): the mark (SC1, SC2 …) at the **bottom right** of every symbol (TOP_LEFT anchor, clear
   of the outline), on the plan of the level where the column starts only; a stub on a beam or column top is a steel
-  column with its own SC mark, not a separate "stub" kind. The section and weight go in the legend (FP14.1), not
-  beside each mark. Worked example: NSO 3102 A26, SC1 H 150 on G at the 2nd floor and SC2 (was RS1) on the roof beam
+  column with its own SC mark, not a separate "stub" kind. The section and weight go in the steel member schedule
+  (FP14.2; in the legend until 2026-11-19), not beside each mark. Worked example: NSO 3102 A26, SC1 H 150 on G at the 2nd floor and SC2 (was RS1) on the roof beam
   level.
 - **The column mark sits at a corner of the column symbol** (user correction, 2026-10-09, BANWA2 S-106 R08): above
   right = BOTTOM_LEFT, above left = BOTTOM_RIGHT, below right = TOP_LEFT, below left = TOP_RIGHT, with the same
@@ -760,6 +799,29 @@ or in the notes); pile type, size and capacity in the notes.
   of each cap and any pile the engineer adds over the calculated count are project data (`CAP_TOP`, `CAP_TOP_AT`,
   `CAP_PILES_ADD`), applied by the cap calculation, never by editing its output. The cap table gives the cut-off of
   the usual level; a note gives the other caps' top and how much lower their cut-off is.
+- **Equipment foundations show what they carry** (user, 2026-11-28, NSO markup of A90 on the foundation plan: "overlay
+  tank plan on top of foundation"):
+  - a base for a tank, pump or other equipment carries the equipment's plan outline over it, grey (by others, thin):
+    tanks as their true shape (a capsule, a circle), pumps as their zone;
+  - the base outline stays the subject (`S-Footing`), its piles hidden; the mark gives the detail sheet ("FT1 (3309)");
+  - the legend has a row for the equipment outline, naming its source drawing;
+  - the base's own key plan and plan details on the detail sheet show the same outlines.
+  Worked example: NSO 3101 FT1 (treatment tank, SN1-08) and FT2 (two 5 m³ water tanks and pumps, SN1-01) on I-150
+  piles (`nso_plans.plan_fd`, `nso_tanks.tanks_plan`).
+- **Tanks and pits stay clear of the building foundation, each on its own foundation** (user, 2026-11-28, NSO
+  review of SN1-01: "move treatment tank and water tank away from building foundation then provide its own
+  foundation using I15 - 6 m. length SWL 1 tonne each no need for soak pit"):
+  - read the sanitary and other MEP plans for tanks, pits and pump pads as soon as they arrive, and overlay them on
+    the foundation plan: NSO SN1-03 put a treatment tank pit 0.9 m below and over the pile cap 2/A, and SN1-01 a water
+    tank on cap 3/A; the MEP sheets also disagreed with each other (6 000 L against 10 m³/day, positions, soak pits);
+  - a buried tank's excavation stays outside the 45° line from the bottom edge of every nearby cap, a 1:1 cut taken
+    from its base (NSO FT1: base 3.50 m from grid A, the cut 2.52 m from A at the cap bottom against 1.38 m needed);
+    a pad's piles stay at least 3 D of the building piles away (NSO FT2: 1.75 m);
+  - the pile count carries every load on the base, as the pile caps do: contents, tank, base, backfill and cover,
+    live load; a rigid-pad check where the loads sit off the group centre (NSO FT2: 24 piles, not 20);
+  - propose the positions with an overlay (plan and section) before drawing them; the engineer approves.
+  Worked example: NSO `04 Code\calc\calc_tanks.py`, `07 Review\20261128 - NSO tank foundations - proposed
+  locations.png`, sheet 3309.
 
 Grid; footings (outline continuous, `S-Footing`) with piles inside; footing + column mark `F4,C1` at the lower right;
 column stubs solid; **tie beams / ground beams** (mark `FB1`, `GB1`) where they are at this level; **lift pit**,
@@ -867,20 +929,30 @@ drafts A1 - A9 of 17/10/2026 (A9 = the engineer's DWG edit of A8, `07 Review\...
 
 ## FP14. Legend, notes and north arrow
 
-### FP14.1 Legend (every plan sheet, same place) [OFFICE]
-Column states (FP9.1), slab tag (FP10.3), structural floor level, step symbol, fill concrete hatch, existing-structure
-hatch, pile symbols (foundation sheets), linetypes used (hidden beam, column below, joint). Only symbols that appear
-on the set.
-- **Steel columns are listed, not drawn, in the legend** (user, 2026-10-18, NSO markup of A25: "no need to show in
-  legend ... we put SC2 - .... and SC1 - .... with weight per length in legend instead"): one text row per mark,
-  `SC1 - H 150x150x7x10 (31.5 kg/m)` (section and weight from `drafter.tis_sections`, FP10.5); a size not yet given
-  is written `SC2 - SIZE BY CALCULATION (TBC)`, never guessed. The plan symbol is the true section (steel S4.15) and
-  explains itself, so it gets no legend symbol row.
+### FP14.1 Legend (every plan sheet, under the plan title) [OFFICE]
+**The column symbols only** (user, 2026-11-19, NSO markup of A64: "keep column legend", "keep only column legend"):
+the column states of FP9.1 that appear on the sheet (continuous, stops under this level), and any column part that
+ends under the level and is drawn hidden round the column: on NSO 3102 the base piece CS1 400 x 400 (user,
+2026-11-19, markup of A65: "column end under legend missing?"). The foundation plan adds its pile symbol (FP13.2);
+the pile cap outline explains itself with its tag and table (markup of A67: "delete" on the cap row). Beam, slab-edge, slab-tag, purlin, rafter and roof-edge rows are not listed:
+the line types explain themselves on the plan. A sheet with no column symbol (a steel roof framing plan) has no
+legend. This replaces the longer legend of 2026-10-17 and the steel-column text rows of 2026-10-18 (NSO A25); steel
+member sections are in the steel member schedule (FP14.2).
 
-### FP14.2 Plan notes [REC]
-`NOTE` block beside the legend: reference to the general notes and typical details (sheet numbers), the datum
-(FP11.1), "SFL = top of structural slab", "Dimensions in …" (D1), scope notes (existing building, works by others),
-joints.
+### FP14.2 No plan notes; the sheet's table [OFFICE]
+- **No notes block on a plan sheet** (user, 2026-11-19, NSO markup of A64: "delete" over the notes of every plan
+  sheet; also 2026-10-20 for an issue, PROJECT_WORKFLOW W4.1). What a note would say goes on the plan as a label, in
+  the general notes, or in the open items of the job README. The preliminary member table is not drawn either.
+- **The sheet's table** sits beside the legend, under the plan title: the pile cap table on the foundation plan, the
+  steel member schedule on **every sheet that shows structural steel** - the plans with steel columns, stubs,
+  beams, rafters or purlins and the steel sections (user, 2026-11-19: markup of A65 "add steel member schedule here
+  also"; "add steel member schedule every pages that have structural steel"; NSO 3103 - 3106, 3201), the same table
+  number on each. Beside the legend, not under it, so two plans on a sheet still fit (NSO 3103 A69). On a design set the steel member schedule is **MARK and SECTION (kg/m)** only, with
+  no notes (user, 2026-11-19, NSO markup of A64: the member, grade, number, length, weight and sheet columns and the
+  table notes struck out; "show table with comment next page" - the table on the roof plan, not on the section
+  sheet). An unconfirmed section is written with "TBC". The bill (lengths, weights, weight per plan area, steel
+  S1.6) stays in the job's data for the estimate (NSO `nso_steel.schedule`) until a set calls for it. Worked example:
+  NSO 3106, TABLE 22 (`nso_steel.marks`, `nso_sheets.steel_table`).
 
 ### FP14.3 North arrow and key plan [EIT §3]
 North arrow on every plan sheet, same size and place; the plan always drawn in the same orientation as the AR plans
@@ -889,6 +961,11 @@ North arrow on every plan sheet, same size and place; the plan always drawn in t
 ---
 
 ## FP15. Architectural background and coordination [USER 2026-10-04]
+
+- **What the AR drawings give is not restated** (user, 2026-11-19, NSO markup of A67: "no need to mention we refer
+  to AR", "delete this note"): no AR finish levels, roof slope, roof-edge or sheeting notes, and no "AR roof to the
+  stair wall" remarks on the structural plans and sections. The structural drawings give the structural members,
+  their marks and sizes, their own levels where the structure needs them (pile cut-off, cap top), and the grids.
 
 - The **current** AR plan of each floor is **xref'd** under the structural plan, all its layers forced to **colour 9**
   (light grey 0.13). It is never pasted or bound as blocks into the ST drawing: a pasted copy silently stays at the
@@ -946,7 +1023,8 @@ North arrow on every plan sheet, same size and place; the plan always drawn in t
 - [ ] A1, office title block, title and number filled once, no stale text under them, revision row for this issue
 - [ ] Plot style `STRUCT-A1-A2.ctb`, LTSCALE 45, PSLTSCALE 0, entity ltscale 1
 - [ ] Project font (FP6.1) in every style, width factor as set, text 2.0 mm; no text below 2.0 mm
-- [ ] North arrow, legend, plan notes, datum statement
+- [ ] North arrow, legend (column symbols only, FP14.1), the sheet's table, no plan notes (FP14.2); plans centred
+  (FP1.2); datum statement in the general notes
 
 **Grid and dimensions**
 - [ ] Grid from the one source; bubbles top and left; close bubbles staggered; grid chain and overall dimensions
@@ -1028,4 +1106,10 @@ North arrow on every plan sheet, same size and place; the plan always drawn in t
 | 2026-10-18 | NSO markup of A44 (user): purlins on top of the rafters run through, the rafters broken under them (FP9.2); marks keep off every line, and slide along the span when both midpoint places are on a line (FP10.2 exception); the AR section in grey behind a structural section taken from it (FP15) |
 | 2026-10-18 | NSO markup of A45 (user): a structure line the AR draws is read from the AR file and wins over the AR note value (FP15) |
 | 2026-10-18 | NSO markup of A46 (user): where the engineer stops the structure short of the AR edge, members end at that line in plan and section (FP9.2); flange lines at the exact thickness (steel S4.14) |
+| 2026-11-08 | NSO markup of A53 (user): at a purlin crossing only the rafter's side lines stop; no rafter end line across or on the purlin edge (FP9.2) |
+| 2026-11-08 | NSO markup of A54 (user): an eave purlin over the rafter ends; plan and section purlins from one list (FP9.2) |
+| 2026-11-19 | NSO markup of A64 (user): plans centred on the sheet with their titles, legend and table (FP1.2); the legend keeps the column symbols only (FP14.1); no notes and no member table on plan sheets; the steel member schedule on the roof plan as MARK and SECTION (kg/m) (FP14.2) |
+| 2026-11-19 | NSO markup of A65 (user): a column part ending under the level (base piece) in the legend (FP14.1); the steel member schedule on every plan framing steel (FP14.2); steel members of one section share one mark (steel S3.3) |
+| 2026-11-19 | NSO markup of A68 (user): a beam on the toilet step line (GB2 rule, FP9.2); a purlin on every free roof edge (FP9.2); no VOID labels on a level without floor (FP9.4); the steel member schedule on every sheet with structural steel, beside the legend (FP14.2); drawn profiles = mark sections (steel S4.15) |
+| 2026-11-19 | NSO markup of A67 (user): purlins marked on themselves, no pitch note (FP9.2); no pile-cap legend row (FP14.1); what the AR gives is not restated (FP15); no notes on any project sheet (PROJECT_WORKFLOW W4.1); grid chain inside the bubbles (guide §2.4.1) |
 | 2026-10-10 | From the user's corrections of 08 - 09/10 recorded in the BANWA2 work transfer R01 of 09/10/2026, `instructions/PLAN_ANNOTATION_IMPROVEMENT.md` and `DRAWING_QUALITY_LESSONS.md`: vertical members classified below / above the cut, RC walls with a fine grey hatch (FP9.1); slab edge at the physical member faces (FP9.3); mark at the reference-span midpoint, bracket only for receiving main beams and transfer beams carrying CX columns, MIDDLE_CENTER bracketed / BOTTOM-TOP_CENTER plain anchors, collision order (FP10.2); transparent slab tags (FP10.3); column marks at symbol corners (FP10.4); piles under caps hidden, standard pile patterns, every support classified once (FP13.2) |

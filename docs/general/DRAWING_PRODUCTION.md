@@ -83,6 +83,27 @@ sheet"):
 4. **Merge** the plotted PDFs in drawing-number order, one bookmark per sheet ("S1-01  FOUNDATION PLAN"), and check
    that the list on S0-01 names exactly the merged sheets. The merged print goes, dated, to `07 Review`.
 
+### 1.2 Reading the engineer's markups: PDF comments and DWG edits
+
+"Check comment" means both: comments on the latest review PDF in `07 Review`, and edits the engineer saved in a DWG
+of the set (the per-scale CAD of a review package). Look for both every time: list the files in `07 Review` newer
+than the last print (NSO 28/11/2026: the A88 comment was on the PDF, the A91 nosing-bar edit only in the DWG).
+
+1. **PDF comments:** `python -m drafter.markups pdf "<review>.pdf" <out_dir>` lists the comments (page, type, text,
+   author, date) and renders each commented page and a close-up. An AutoCAD-plotted PDF carries hundreds of
+   "AutoCAD SHX Text" annotations on every page; they are not comments and the helper skips them.
+2. **DWG edits:** `python -m drafter.markups dwg "<engineer's>.dwg" "<our>.dxf"` exports the DWG with the AutoCAD
+   Core Console and lists the entities removed and added. Compare against the DXF the DWG was made from: for the
+   per-scale CAD, the DXF beside it in `06 CAD\out\scaled\<scale>` (copy it first; the next `scale_cad` run replaces
+   it). The DWG save moves coordinates by up to about 1 mm and rewrites the insert of aligned texts; the helper
+   ignores both. (NSO A91: 27 removed and 2 added, the engineer's edits only.)
+3. **Read what the edit means, not only what changed.** The engineer often deletes graphics and leaves their notes
+   (NSO A91: the nosing bars and bar (5) gone, their leader texts still there). Render before and after side by side
+   at the edit, apply the edit in the job's code (never by editing the DXF), and delete the orphaned notes. An edit
+   that changes the design rather than the drawing (a bar removed) is reported back with what it changes in the
+   calculation.
+4. Each markup that applies a rule already written is a miss of §1.0: add it to §10.
+
 ## 2. How the drawings are built (engine `drafter/td_engine.py`)
 
 The full reference is `DRAWING_ENGINE.md`. In short:
@@ -175,6 +196,8 @@ pytest -q
   opt-in, for Thai strings written into the DXF only (§8).
 - `drafter/steel.py`: steel layers and helpers on top of the engine (welds, bolts, breaks, cutting planes, callouts,
   tags). Moved out of the job folders on 2026-10-03, with the DXF output unchanged.
+- `drafter/markups.py`: the engineer's markups (§1.2): `pdf_comments`, `render_comment_pages`, `dwg_to_dxf`,
+  `dxf_diff`; run as `python -m drafter.markups pdf | dwg ...`.
 
 Each job script adds the repository root to `sys.path` and imports from it. The superseded `jobs/typical_details`
 keeps its own copies.
@@ -282,6 +305,7 @@ engineering choices that should have been put to the engineer before drawing (L4
 | L11 | A section view outgrew the frame after a tag and notes were added (ST-1 B-B into the title block) | Added content was not budgeted on the sheet | The build's "outside drawing area" check caught it. Re-check the stack of views when a view gets taller. Remove duplicate tags (one tag per member per sheet) |
 | L12 | Plan labels were placed by a list of candidate positions. When all of them failed, the mark was dropped silently (C4 on grid A, the stair 2 side beams) | The placer skips a failed label without a warning | After a plan change, check that every member mark is present. Give a dropped mark a fallback position (IHR `ihr_plans.py`: slide along the member, or a fixed position). Possible engine work: warn on a dropped mark |
 | L13 | A new member was about to take an existing mark (landing-edge beam as B3) whose support bars exceed the need by two bars | The mark rule was not checked for added members | §1.0 item 6; FP10.1 |
+| L14 | Nosing bars were drawn on the NSO entrance steps ST-3 / ST-4 although the office has none by default (the engineer deleted them on the A91 DWG, 2026-11-28); L6 again | The steps were detailed from the EIT figure list (RC rules "Nosing bar shown") without the stair instruction's office rule | §1.0 item 3; STAIRCASE §4.1; the RC rules figure line now names the office rule |
 
 **Process:** a correction that applies a written rule costs a full review cycle: build, plot, print and the
 engineer's markup. Twenty-one prints in four days is the measure to bring down. Run §1.0 before every print, and put

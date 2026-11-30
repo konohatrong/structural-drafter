@@ -55,6 +55,10 @@ also carry what AISC 303 / D1.1 require of the contract documents:
      how the lengths are measured (net, no laps) and what is not included (cleats, plates, bolts, turnbuckles), give
      the unit-weight basis (JIS formula or table) and mark unconfirmed grades TBC; reconcile the totals by section
      with the analysis model. Example: BANWA2 S-206 (`plans/bom.py`).
+   - **A design set with preliminary sizes** (user, 2026-11-19, NSO markup of A64) shows the member schedule as
+     MARK and SECTION (kg/m) only, on the steel roof framing plan, with no notes; the bill is kept in the job's data
+     (NSO `nso_steel.schedule`: model lengths, weights, kg/m² of roof) and drawn when the engineer asks for it
+     (`FLOOR_PLAN_DRAWING_INSTRUCTION.md` FP14.2).
 
 ## S2. Geometry and setting out
 
@@ -138,6 +142,11 @@ also carry what AISC 303 / D1.1 require of the contract documents:
    - In a design set of many truss types drawn as typical elevations (BANWA2), the web tags W1, W2 ... are **section
      marks** (one per section over the roof, smallest first, with a table of their sections); the piece marks of S3.2
      are then made by the fabricator on the shop drawings, and a note says so.
+   - **Design-set member marks are section marks** (user, 2026-11-19, NSO markup of A65: "SC2 section same as SC1",
+     "same beam size can be same mark"): on the plans and sections of a design set, members of the same section share
+     one mark - a stub and a column of one H are both SC1, a straight and a curved beam of one H both SB2. The marks
+     of S3.2 (by length and end preparation) are piece marks for the shop drawings. Keep the analysis model's section
+     names as the engineer set them and map them to the drawn marks in one place (NSO `layout.MARK_AS`, `mark()`).
 4. **Plates and fittings** carry assembly marks p1, p2 ..., and washers w1 / w2. Leaders and Table 5 use the same mark.
 5. **Shop pieces and splices**
    - Shop pieces are SP1 - SP3.
@@ -357,6 +366,19 @@ Placement of leaders, tags, weld symbols, cutting planes and node dimensions: `A
       section"): in an elevation, an intermediate beam is not drawn through the column. The beam along the plane
       ends on the column flange. The beam across the plane is shown as its cut section in front of the column,
       whose lines stop at that outline. Worked example: NSO 3201 A50, the column on G and SB2 (`nso_section.steel_true`).
+    - **A sloping roof in section** (user, 2026-11-08, NSO markup of A55):
+      - the cut purlins stand **square to the rafter**, seated on its top: "purlin orientation not parallel to
+        rafter";
+      - a post or stub under the rafter has its **top on the rafter's sloping underside**, and the rafter outline
+        runs continuous over it, with no flat cap left as a short line ("refine line showing");
+      - a post whose top carries the roof line (the gutter post) has its top on that slope too, so the eave purlin
+        seats square;
+      - **no roof sheet line** in a structural section, because the sheet is the architect's ("no need showing roof
+        sheet"). The slope is given in a note;
+      - **no analytical node marks** (circles, centre-line levels), as the analytical model is not drawn (the rule
+        above): "what intention showing this? delete?".
+
+      Worked example: NSO 3201 A56 (`nso_section.p1_loops`, `frame`, `gutter`).
     - An H member seen side-on shows **both flange lines** ("show flange thickness as double line", review of A3),
       and a strut or brace is **cut to the face it is welded to and fillet welded all round** (review of A4: "brace
       cut at plate and fillet weld all around"; RPM `h_clip`). No intermediate wall post where each member can have
@@ -366,7 +388,13 @@ Placement of leaders, tags, weld symbols, cutting planes and node dimensions: `A
       penetration butt weld, ground flush) and its level leg sits on the support beam, bolted through both flanges
       (RPM 1/5105).
     - Worked examples: RPM Staircase A3 (3102, 3103, 5102, 5105); `jobs/steel_ladder_typical` (LAD-ST 5201 – 5203).
-15. **Steel sections are drawn as the actual section, never as a solid fill** (user, 2026-10-15: "check steel section
+15. **Every drawn profile is its mark's section** (user, 2026-11-19, NSO: "check profile relate to mark section or
+    not"; markup of A68 at a stub: "check SC1 profile here please correct"). On plans a steel member is drawn at its
+    flange width and a column or stub as its true outline (never a generic square); in sections at its depth; a
+    purlin cut as its true lipped channel. The widths and depths come from the section of the mark (the model's
+    section, or the engineer's size), checked at every build: NSO `nso_steel.profile_check` (`!! steel profile`)
+    found the lower-roof rafter SB3 (H 150x75x5x7) drawn 100 wide and the stubs drawn as 150 squares.
+    **Steel sections are drawn as the actual section, never as a solid fill** (user, 2026-10-15: "check steel section
     here and improve our drawing not draw as thick line for steel section we draw actual section"; the office block
     library `G:\My Drive\##Workset_Autocad\Autocad_Work_Set\Autocad_Work_Set\Block\Technical Standards\Steel Work`)
     - A member cut in a section or seen end-on is its true profile, outlined: rolled H and I with their root radii,

@@ -1,5 +1,6 @@
 """Folder map of the project. Scripts read and write through these names, never through typed paths, so the project
 folder can move (local disk, Google Drive) without a code change."""
+import os
 import sys
 from pathlib import Path
 
@@ -26,6 +27,8 @@ ARCHIVE = ROOT / "99 Archive"
 
 FEA_RUN = Path(r"{{FEA_RUN}}")        # where GEN NX analyses (large result files): local disk, not a synced drive
 DRAFTER = Path(r"{{DRAFTER}}")        # the toolkit: rules (docs), drafter engine, midas tools
+if os.environ.get("DRAFTER"):         # a toolkit branch not yet merged (its worktree): $env:DRAFTER = <path>
+    DRAFTER = Path(os.environ["DRAFTER"])
 
 
 def use_drafter():

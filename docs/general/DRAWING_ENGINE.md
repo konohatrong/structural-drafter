@@ -167,6 +167,16 @@ Off by default, so a set that does not set them is unchanged. SRT sets both.
   1.25 × the hole (guide §2.1).
 - `WRAP_UNITS = True`: notes wrap with `drafter.fonts.wrap(..., keep_units=True)`, so a number never leaves its unit
   on the next line (guide §2.4.2).
+- `drawn_conventions()` (user rule, 2026-11-28; first on NSO A85): `DRAW_COVER` 35, `BAR_FILLET` 20, `DOT_PAPER`
+  0.55, `HATCH_EDGE` True (RC §19.4.1, EIT §19.2.1). The job places bar lines with `bar_line(true_offset)` (35 when
+  set, else the true offset it passes), bend-centre dots with `bend_r(db)`, and dots on a bar or stirrup line with
+  `dot_off(r, d_line)` (20 when set: the fillet-centre line; it is also the stirrup corner radius); `bar()`, `rdot()`,
+  `beam_schedule.draw_section` and `hatch()` follow the options themselves. `hatch()` then draws a grey boundary
+  polyline per path and moves boundary and hatch to the front of the layout's entity space (drawn first; the order
+  survives the per-scale DWG copy), and warns on a hatch layer that is not grey. A job that turns the options on also
+  makes `S-HATCH-SAND` grey. The issued standard sets do not call it until their next revision. A project that
+  builds against a toolkit branch not yet merged sets `$env:DRAFTER` to that worktree (`paths.py` of the project
+  template reads it; NSO's does).
 
 - `use_paper("A1", ctb="STRUCT-A1-A2.ctb", colour_map=STRUCT_A1_A2, ltscale_equiv=45)` (2026-10-04, first on
   `jobs/steel_portal_frame`): A1 sheets (EIT §3.2 margins 15 / 30, a 100 mm title strip drawn from the A3 strip
@@ -202,7 +212,62 @@ or an area gets one horizontal leader at its height; a target on a horizontal li
 | New title block for a project | Section 3 |
 | Change a detail's scale | In the generator: the view's `S` and its `viewport(…, scale, …)` call. Scaling a block by hand scales its text and arrows too |
 
+**Per-scale model space: the CAD the engineer edits.** One DWG per base scale (user, PK61 2026-11-05: "do not make
+as block let me able to edit"; NSO 2026-11-08: "keep plan element explode for me to edit ... we do 1:100 for plan
+then scaled 2 times for 1:50 section block and 10 times for 1:10 block").
+- **Model space:** every sheet is laid out as on paper and scaled by B / `SC` about its corner, with the sheets side
+  by side. A view at the base scale B is exploded at full size (1 unit = 1 mm of the building), and so are the view
+  titles, notes and tables (at × B).
+- **Other scales:** a view at another scale S stays one `DET` block inserted at B / S. In AutoCAD a scaled block's
+  linetypes are drawn at world size, so one LTSCALE (`project.LTSCALE` × B / 100) serves the whole file.
+- **Layouts:** each one keeps the title block and one locked viewport at 1:B.
+- **Which sheets go in which file is the engineer's choice.** On NSO the plans and the roof section share the 1:100
+  file (the 1:50 section × 2, the 1:10 detail × 10), and the beam schedule is a 1:25 file. On PK61 the base was the
+  smallest view scale on each sheet.
+- **Checks:**
+  - the DXF audit;
+  - every exploded dimension measures its own text (a value written in m, "~1.0 m", is read as mm);
+  - AutoCAD plots each file, and every page is compared with the composed plot (ink XOR, 1 px tolerance).
+- **Exploded pattern hatches** (NSO Rev C, 2026-11-08). ezdxf's explode can leave a pattern hatch with its pattern
+  lines scaled a second time. On 3304 the ANSI31 spacing went from 28.3 to 4489, and AutoCAD plots the stored lines,
+  so the sections came out near empty. Set each exploded hatch's lines (base point, offset, dashes) from the block's
+  own hatch through the insert matrix (`keep_patterns` in NSO `scale_cad.py`). Do not rebuild them from the pattern
+  library: the office hatches set their own spacing, and a rebuilt phase fails the plot comparison.
+- **Delivery:** to `07 Review\<print> - CAD\`, with the plot style, any xref re-pathed to `xref\` and a README.
+- Worked examples: PK61 and NSO `04 Code\drawings\scale_cad.py`.
+
 ## 9. Pitfalls (all met on real sets)
+
+- **ezdxf 1.4.4 `Hatch.translate()` scales the pattern a second time.** A pattern hatch drawn at its pitch and then
+  moved (a view built at the origin and translated to its model-space place) gets its pattern-line offsets multiplied
+  by the pattern scale again: ANSI31 at `pscale(.., 25, 1.6)` plotted at 20 mm instead of 1.6 mm (NSO 3303 and 3306,
+  markup of A76, 2026-11-22: "proper hatch seen beam B6"; 3201's AR-CONC came out denser). Move views with a helper
+  that measures the first pattern line's offset before and after and scales the pattern back
+  (`e.pattern.scale(factor=before / after)`): NSO `nso_engine.move()`. A `transform()` with a real scale is fine; check
+  a new view's hatch in the built DXF (`hatch.pattern.lines[0].offset`).
+
+- **A picture pasted into a provided title block is an OLE object** (OLE2FRAME, "Picture (Device Independent
+  Bitmap)"; NSO title block of 2026-11-19, the client's logo). ezdxf cannot transform or draw it, and the per-scale
+  conversion cannot carry it. Extract its bitmap (the first BITMAPINFOHEADER in the OLE data) to a PNG, record the
+  frame's rectangle, and place an IMAGE on that rectangle on every layout (`doc.add_image_def` once,
+  `add_image` per layout). On an issue the PNG travels in `xref\` with a relative IMAGEDEF path, as the AR xref
+  does. Received in a block drawn at another scale (NSO: 1/20 inside an insert at x 2), the title block is copied
+  out at full size with every entity, ATTDEFs and nested blocks included, and the received file is never edited.
+  Worked example: NSO `04 Code\drawings\title_block.py`, `nso_engine.LOGO`, `publish_issue.py`.
+- **Drop a received drawing's frame by its layer and type, never by size alone.** A filter that took every line
+  wider than 0.9 x the drawing for the frame also took the long-span slab top line of the engineer's slab
+  detail (4.0 m, layer 0, 0.91 x the width): the section printed without its top (user, 2026-11-27, markup of
+  NSO A82: "line missing"). Full-width polylines on the frame layers only (`nso_slab.frame`); list what the
+  filter drops and look at it.
+- **ezdxf's Importer drops DIMENSION entities.** A received detail imported into the set lost all 12 of its
+  dimensions (NSO slab detail S1, 2026-11-19). Explode each DIMENSION in the source copy into its drawn lines,
+  arrows and text before importing (`dim.explode(target_layout=src.modelspace())`); the detail then plots as
+  drawn. A received detail is used as drawn - bars, dimensions, leaders, its layers and colours (restored
+  after `finish()` with the title block's) - and only its own frame and title band give way to the set's view
+  title (FP1.4). **Its texts take the office style** (Arial Narrow, `AN`; user, 2026-11-19: "check font for slab
+  detail not align to office standard" - the received styles were on cordia.shx): every TEXT and MTEXT set to
+  `AN`, width 1.0, MTEXT font codes removed, the heights kept. Worked example: NSO `04 Code\drawings\nso_slab.py`,
+  on 3302.
 
 - **PSLTSCALE is stored per layout** (bit 1 of the LAYOUT flags). A layout created by ezdxf defaults to 1, and a
   `PSLTSCALE 0` typed once only reaches the current layout: only page 1 plotted right and the other pages plotted

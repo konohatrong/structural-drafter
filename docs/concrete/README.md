@@ -14,7 +14,7 @@ in the presentation follows from that.
 | **Scale** | Plans 1:100. Member details 1:10 – 1:50 (EIT Table 2.2: footings 1:50 / 1:20, members 1:20 / 1:10; 1:25 accepted). **Typical details are N.T.S.**: a dummy 1:25 with member sizes from one catalogue; lengths are shortened with break lines, sections are not | EIT §5; `MODEL_SPACE_SHEETS.md` |
 | **Line hierarchy** | **Bars are the heaviest lines**: main bars 0.50, ties and stirrups 0.35, cut concrete 0.35, seen concrete 0.25, annotation 0.18, hatch 0.13 | EIT §19.2 |
 | **Concrete in section** | **Not hatched**: the bars are the subject. Only an element that is *not* the subject of the detail is hatched grey, and its bars are grey (focus rule, `nf_hatch`) | EIT §19.6; R2 notes |
-| **Bars** | Bars on their centrelines with real bends (R = 3.5 db); dots true size, at least 1.1 mm; stirrups wrap their corner bars; plain bar ends; laps drawn cranked | RC §12, §19.4, §19.7 |
+| **Bars** | Bars on their centrelines, bar lines 35 mm from the face, bends R 20 mm, one 1.1 mm dot (drawn conventions, 2026-11-28; the issued standard sets keep R = 3.5 db and true-size dots until revised); stirrups wrap their corner bars; plain bar ends; laps drawn cranked | RC §12, §19.4, §19.4.1, §19.7 |
 | **Bar notation** | `4-DB16`, `DB12@200`, T / B, NF / FF. Steel grade only in the general notes | RC §12.3 |
 | **Identification** | Member marks (F, C, B, S, W, ST + numbering, one system per project). Bar marks in Ø4 bubbles; numbered callouts with a list on dense details | EIT §10; guide §2 |
 | **Leaders** | **Standard angle style** (§1 of the guide): an inclined 45° / 60° leg, a run and a 3 mm shelf. In R2 a note level with its target gets one horizontal leader | guide §1, §0 |

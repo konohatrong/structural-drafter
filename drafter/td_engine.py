@@ -237,6 +237,45 @@ def pscale(pattern, S, paper_mm):
     return PAT_K[pattern] * S * paper_mm
 
 
+# ---- drawn reinforcement and hatching conventions (user rule, 2026-11-28; RC §19.4.1, EIT §19.2.1). Opt-in: a set
+# turns them on with drawn_conventions(); the issued standard sets keep their output until their next revision.
+DRAW_COVER = None      # mm (model): a bar drawn as a line sits this far from the concrete face it runs along (35),
+                       # whatever the true cover - the cover is in the notes / TABLE; helper bar_line()
+BAR_FILLET = None      # mm (model): every bend and hook of a bar drawn at this radius (20) in place of 3.5 db
+DOT_PAPER = None       # mm plotted: every bar dot this radius (0.55 = a 1.1 mm dot) whatever the bar; the size is in
+                       # the text
+HATCH_EDGE = False     # every pattern hatch grey, with its boundary drawn as a grey polyline on the hatch's layer,
+                       # both put behind the other entities of their layout
+GREYS = (8, 9, 252, 253, 254)
+_HATCH_FRONT = {}      # layout -> number of hatch entities put at the front of its entity space (drawn first)
+_HATCH_WARNED = set()
+
+
+def drawn_conventions(cover=35.0, fillet=20.0, dot_paper=0.55, hatch_edge=True):
+    """turn on the drawn-bar and hatch conventions (user rule, 2026-11-28): bar lines 35 mm from the face they run
+    along, bends and hooks at R 20 mm, dots one size, pattern hatches grey with a grey boundary"""
+    global DRAW_COVER, BAR_FILLET, DOT_PAPER, HATCH_EDGE
+    DRAW_COVER, BAR_FILLET, DOT_PAPER, HATCH_EDGE = cover, fillet, dot_paper, hatch_edge
+
+
+def bar_line(true_offset):
+    """offset of a bar LINE from the concrete face it runs along: DRAW_COVER when set (a drawing convention), else
+    the true offset (cover + links + db / 2) the caller computed"""
+    return DRAW_COVER if DRAW_COVER is not None else true_offset
+
+
+def _to_back(sp, ents):
+    """put ents at the front of sp's entity space (in their order, after the hatches already there): drawn first,
+    under outlines, bars and text - the order survives a copy into another drawing (scale DWGs)"""
+    es = sp.entity_space
+    k = _HATCH_FRONT.get(id(sp), 0)
+    for e in ents:
+        es.remove(e)
+        es.insert(k, e)
+        k += 1
+    _HATCH_FRONT[id(sp)] = k
+
+
 def hatch(sp, pts, pattern, scale, layer="S-HATCH", angle=0.0, islands=()):
     h = sp.add_hatch(color=256, dxfattribs=A(layer))
     h.paths.add_polyline_path(pts, is_closed=True, flags=1)
@@ -246,6 +285,14 @@ def hatch(sp, pts, pattern, scale, layer="S-HATCH", angle=0.0, islands=()):
         h.set_solid_fill(color=256)
     else:
         h.set_pattern_fill(pattern, scale=scale, angle=angle, color=256)
+        if HATCH_EDGE:                                              # user rule, 2026-11-28 (RC 19.4.1)
+            col = doc.layers.get(layer).color if layer in doc.layers else None
+            if col not in GREYS and layer not in _HATCH_WARNED:
+                _HATCH_WARNED.add(layer)
+                warn(f"hatch on layer {layer} (colour {col}): HATCH_EDGE needs a grey hatch layer (RC 19.4.1)")
+            edges = [sp.add_lwpolyline([(p[0], p[1]) for p in q], close=True, dxfattribs=A(layer))
+                     for q in (pts, *islands)]
+            _to_back(sp, [*edges, h])
     return h
 
 
@@ -653,7 +700,7 @@ def check_dims(view, new):
         return
     geo = []                                          # drawing segments (lines, polylines; not hatch fill)
     for e in new:
-        if e.dxftype() in ("LINE", "LWPOLYLINE") and e.dxf.layer not in ("S-HATCH", "S-WELD", "Defpoints"):
+        if e.dxftype() in ("LINE", "LWPOLYLINE") and e.dxf.layer not in ("S-HATCH", "S-HATCH-SAND", "S-WELD", "Defpoints"):
             pts = [(v.x, v.y) for v in make_path(e).flattening(1.0)]
             geo += [(a, b, e.dxf.layer) for a, b in zip(pts[:-1], pts[1:])]
     seen = set()
@@ -958,14 +1005,31 @@ def _route(items):
 
 # --------------------------------------------------------------------------- reinforcement drawing
 def rdot(db, S):
-    """bar-in-section dot radius: true size, but never below 1.1 mm plotted diameter"""
+    """bar-in-section dot radius: true size, but never below 1.1 mm plotted diameter; with DOT_PAPER (user rule,
+    2026-11-28) one size for every bar, DOT_PAPER mm plotted - the bar size is in the text"""
+    if DOT_PAPER is not None:
+        return DOT_PAPER * S
     return max(db / 2, 0.55 * S)
+
+
+def bend_r(db):
+    """drawn centreline bend radius of a bar: BAR_FILLET when set (user rule, 2026-11-28), else 3.5 db"""
+    return BAR_FILLET if BAR_FILLET is not None else 3.5 * db
+
+
+def dot_off(r, d_line):
+    """offset of a dot centre from the bar or stirrup line it sits on: with BAR_FILLET the line of the hook fillet
+    centres, BAR_FILLET (user rule, 2026-11-28: "dot rebar need to align same alignment as horizontal rebar hook fillet
+    or 20 mm"); else touching (dot radius r + half the line's bar d_line) - also the stirrup corner radius"""
+    return BAR_FILLET if BAR_FILLET is not None else r + d_line / 2
 
 
 def bar(sp, pts, db, layer="S-REBR"):
     """Bar on its centreline; every bend filleted at the centreline radius 3.5 db
-    (inside bend dia 6 db, ACI 318-19 Table 25.3.1 / EIT 1008-38; EIT 011006-19 Table 3.2 item 1)."""
-    R = 3.5 * db
+    (inside bend dia 6 db, ACI 318-19 Table 25.3.1 / EIT 1008-38; EIT 011006-19 Table 3.2 item 1); with BAR_FILLET
+    (user rule, 2026-11-28) every bend and hook at that radius (20 mm), a drawing convention - the bend diameter is
+    in the general notes"""
+    R = bend_r(db)
     out = [(pts[0][0], pts[0][1], 0.0)]
     for i in range(1, len(pts) - 1):
         p0, p1, p2 = pts[i - 1], pts[i], pts[i + 1]
@@ -1130,7 +1194,7 @@ def capture(fn, *args):
             pts = [(v.x, v.y) for v in make_path(e).flattening(1.0)]
             for (x0, y0), (x1, y1) in zip(pts[:-1], pts[1:]):
                 _BARS.append((x0, y0, x1, y1, hw))
-        if e.dxf.layer in ("S-HATCH", "S-VPORT", "S-WELD", "Defpoints"):
+        if e.dxf.layer in ("S-HATCH", "S-HATCH-SAND", "S-VPORT", "S-WELD", "Defpoints"):   # hatch boundaries too
             continue
         if e.dxftype() == "LINE":
             (x0, y0), (x1, y1) = (e.dxf.start.x, e.dxf.start.y), (e.dxf.end.x, e.dxf.end.y)

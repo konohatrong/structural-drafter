@@ -635,6 +635,13 @@ These conventions were agreed with the engineer during NRW-ST Rev A and apply to
   small for our number, unavailable fonts) is asked first, never rebuilt on our own judgement. Worked example: NSO
   A43 (A2 at 1:100 on the architect's block: Thai drawing titles as on the views, sheet numbers S-01 ... S-10 in its
   number box, the full number in FILE NAME; `04 Code\drawings\nso_engine.py`).
+  - **A revised title block replaces the old one whole** (user, 2026-11-19, NSO: "update title block as attached file
+    keep papers size same as current just update information in the title block and client logo"): its texts,
+    names, licences, addresses, signatures and the client's logo as received, on the same paper. Where the revision
+    fills a box our sheets used (NSO: the client's logo in the empty top box that held the status stamp, scale line
+    and notes), our additions leave it: the status stamp moves outside the strip, at the bottom right of the drawing
+    area, and the scale line and notes are dropped (the scale is on every view title, the notes are the general
+    notes). Worked example: NSO A70 (`title_block.py`; DRAWING_ENGINE §9 for the logo).
 ### 19.2 Pens and lines (supersede §4.3 / §16 for A3 originals)
 
 | Line | Pen | Linetype | Colour (plotted) |
@@ -649,7 +656,7 @@ These conventions were agreed with the engineer during NRW-ST Rev A and apply to
 | Construction joint | 0.25 | **Zig-zag**, pitch 2.0, amplitude ±0.8 | Black |
 | Dimensions, leaders, lean concrete, geotextile | 0.18 | Continuous / `EIT_HIDDEN_FINE` | Black |
 | Breaks, arris, inner title lines, zone grid | 0.18 | Continuous | Grey |
-| Hatch | 0.13 | – | Grey |
+| Hatch, and its boundary (§19.2.1) | 0.13 / 0.18 | – | Grey |
 
 **Rules:**
 - EIT Table 2.3 A2 pens are used **unreduced on A3 originals**, and cut concrete is one step heavier than seen.
@@ -675,6 +682,23 @@ These conventions were agreed with the engineer during NRW-ST Rev A and apply to
 - (NRW engine) `LTSCALE = PSLTSCALE = MSLTSCALE = 1`, entity ltscale 1. Office patterns (plotted mm): **centre 12 / 2 / 2 / 2, phantom 10 / 2 / 2 / 2 / 2 / 2, match 13 / 2.5 … (= §4.4)**; **hidden 3.0 / 1.5 and fine hidden 1.5 / 0.75** (the user keeps these shorter office values; §4.4 would be 4.8 / 2.4 and 2.4 / 1.2). The old 8.5 / 1.4 chain read as solid and was raised to §4.4 on 2026-09-30.
 - AutoCAD draws the linetype of an entity inside a scaled detail block at **sheet size** in both the Model tab and the layouts (tested 2026-09-30 for PSLTSCALE 0 and 1). So detail blocks keep entity ltscale 1; ltscale = scale makes the dashes 25× too long, and they read as solid.
 - Short closed notional outlines, such as a 26 mm critical-section square, use the fine hidden line, not a chain: a 12 mm chain dash leaves only fragments. Never let a notional line coincide with a bar or stirrup line; move the first stirrup line to d/4.
+
+#### 19.2.1 Hatches: grey, with a grey boundary (user rule, 2026-11-28)
+
+The engineer's words: "when draw hatch you need also draw hatch boundary with grey, hatch also grey".
+- Every pattern hatch is grey: soil, sand, gravel, lean concrete, the non-focus ANSI31, AR-CONC supports. It goes on a
+  grey hatch layer (`S-HATCH` 8 / 9, `S-HATCH-SAND` 8).
+- Its boundary is drawn as a closed grey polyline on the same layer, so the hatch can be remade in CAD; an island gets
+  its own boundary.
+- Hatch and boundary are drawn first, behind the outlines, bars and text, so a black edge on the same line still
+  reads black.
+- Solid fills are not hatching here: bar dots, filled strips, arrowheads and the solid cut columns of plans keep their
+  colour and get no boundary.
+- It supersedes the full-pen `S-HATCH-SAND` of 2026-09-30 for the sets that use it; the issued standard sets keep
+  theirs until their next revision.
+- Engine: `HATCH_EDGE`, set by `drawn_conventions()` with the bar conventions (RC §19.4.1). `hatch()` draws the
+  boundary, puts both at the back of their layout, and gives a `!!` when the hatch layer is not grey. Worked example:
+  NSO A85 (pile caps 3304 – 3305, stair 3306 – 3307, GS1 on 3308).
 
 ### 19.3 Dimensions (supersede §8.2)
 

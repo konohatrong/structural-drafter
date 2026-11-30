@@ -308,8 +308,49 @@ python plot_gn.py out
      SSPC / ISO paint), each with that reason.
    - The calc uses the legal values (loads, combinations, φ caps, TIS Fy or the uncertified limits Fy 235 / 205 MPa),
      and a table lists each Thai requirement, its clause and the project value (worked example: RPM Staircase A9,
-     sheet 1002, TABLE 5; source note `02 Design basis61015 - Thai regulations and standards check.md`).
+     sheet 1002, TABLE 5; source note `02 Design basis\20261015 - Thai regulations and standards check.md`).
    - Sources: `G:\My Drive\##Textbook\Law`, `TIS`, `EIT`, `DPT` (scanned Thai PDFs: read the page images).
+8. **A project set carries the issued standard sheets it uses as sheets of the set, on the project title block**
+   (user, 2026-11-19, NSO: "add general note to this project ... i mean general note for concrete work, column and
+   beam that already issued in this git"; then "check title block for general note", "check total pages no. and
+   page numbering"). Bound in as issued A3 pages, the sheets kept the standard set's own title block with its
+   "[ OWNER NAME ]" / "[ PROJECT NAME ]" placeholders and "SHEET 1 OF 3", and stood outside the set's S-numbers and
+   total. Instead:
+   - take the latest register row of each set and check every file against its `MANIFEST.json` (sha256);
+   - from the issued DWG (a DXF copy, never the issued file edited), take each sheet's **drawing area** (the
+     `S-TB-AREA` rectangle, 20 - 340 x 10 - 287 mm of the A3; by each entity's centre, a notes block may run past the
+     line) as drawn, its DIMENSIONs exploded (the Importer drops them);
+   - place it at its own paper size (1:1, as issued) centred in the drawing area of a project sheet, with the
+     project title block, the set's drawing number keeping the standard number (NSO-ST-1001 ...: the callouts
+     "1/1111" stay right), S-number, total and revisions; the drawing list lists them, and a note names the sets
+     and their issued revision.
+   Worked example: NSO S-02 - S-14 of 26 (`04 Code\drawings\nso_std.py`, `standard_sheets.sets`). A project notes
+   sheet of its own is not added.
+   - **TABLE 1 - PROJECT DESIGN DATA is filled on the project's copy of 1001** (user, 2026-11-20: "Yes, fill it"):
+     its placeholder cells take the project's values, every one from the project data (`project.SITE`, the load
+     map, the model load scripts), the code values looked up in the Thai documents with their clause (NSO: seismic
+     area 2 of MR B.E. 2564 cl. 3, Ss / S1 of DPT 1301/1302-61 for the district, wind group and V50 of DPT
+     1311-50 Table ก-1), and "TBC" with the reason where the value waits on the design or the soil report. The
+     cells keep their width: a value that does not fit two lines at the office 2.0 mm Arial Narrow is summarised
+     (NSO: live loads as the range by room use and the main values), never squeezed; the build warns on a cell
+     too wide (`nso_std.fill_table1`). The issued file is not touched.
+   - **The seismic rows take the legal default, not "TBC"** (user, 2026-11-27, markup of NSO A81: "Ie as
+     building regulation and site class specified when no information", "as DPT 1301/1302 refer to intermediate
+     moment frame"):
+     - site class: no soil data -> **D** (MOI notification B.E. 2564, Annex C cl. C1), with SDS / SD1 from Fa / Fv
+       (DPT 1301/1302-61 Tables 1.4-2 / 1.4-3). The cell gives the class and the values only, "D; SDS ..., SD1
+       ..." - the reason stays in the calc (user, 2026-11-27, A82: "just mention site D not mention no soil
+       data");
+     - Ie and the category: MOI B.E. 2564 cl. 8 Table 3 from the building's use (a government office is III only
+       with >= 1 000 m2 of public area; an assembly room III from 300 persons). Note the facts the category rests
+       on in the calc;
+     - seismic design category from SDS and SD1 (cl. 7 Tables 1 - 2, the stricter);
+     - R, Ω0, Cd of the chosen system from DPT Table 2.3-1 (intermediate RC moment frame 5 / 3 / 4.5).
+     The values come from one calc (NSO: `04 Code\calc\seismic_basis.py`), not typed into the table.
+   - **Rows the engineer deletes are removed from the project's copy and the table closed up** (user,
+     2026-11-27: "delete this row"; NSO: seismic analysis, wind return period, live-load reduction /
+     special loads, then (A82) members of the seismic system): each row's texts and its top line go, the rows below move up, the border shortens
+     (`nso_std.drop_rows`). The issued 1001 keeps every row.
 
 ---
 

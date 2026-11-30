@@ -26,8 +26,9 @@ DUMMY SHOWING THAT SLAB IS A PART OF BEAM"; "ADD PROPER BREAK LINE").
      set, the continuous support repeats the end support and a note says so;
    - the same bars and stirrups throughout: ALL SPAN only;
    - a cantilever mark (`...C`): CANTILEVER.
-4. The section is drawn at 1:25 (model space at full size, mm): the cut concrete; the bars as dots at true size, never
-   under 1.1 mm plotted; the stirrup wrapping its corner bars with both 135° hooks at one corner (RC rules §19.4).
+4. The section is drawn at 1:25 (model space at full size, mm): the cut concrete; the bars as dots (one 1.1 mm dot
+   and the stirrup line 35 mm from the faces under the drawn conventions, RC §19.4.1; else true size, never under
+   1.1 mm plotted); the stirrup wrapping its corner bars with both 135° hooks at one corner (RC rules §19.4).
 5. **Slab dummy**: where the level has a slab, the section is a T - the slab of that floor drawn about 300 mm each side
    of the beam, the beam top flush with the slab top, both flange ends closed by the EIT break line past the slab faces
    (`zbreak`). No slab where the level has none (a roof-beam level with every panel open): the plain rectangle.

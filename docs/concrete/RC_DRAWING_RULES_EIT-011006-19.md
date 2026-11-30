@@ -189,11 +189,11 @@ Details must be clear, complete, and consistent with the plans (Ch. 5).
   show at section refer to plan and direction of section"): the bars along the cut are one representative bar with
   the full set callout; the bars across it are every bar, equally spaced. Count the circles in the delivered drawing.
 - **The outer cut bars sit at the centres of the hook bends** of the bars they lie on ("longitudinal rebar start at
-  center of hook fillet"): x = bar end ∓ R, y = bar centre + R (R = 3.5 db for a 90° hook), the others equally
-  spaced between them. Dots are drawn at a declared size - true size was asked first ("size of longitudinal rebar
-  show as actual diameter rebar"), then a 30 mm presentation dot was tried ("try dot size 30 mm. for present
-  rebar", BANWA2 S-303 R10 - R12) - and a sheet note states the size used; the bar callouts govern. Open: the office
-  default (19.4 gives true size with a 1.1 mm minimum).
+  center of hook fillet"): x = bar end ∓ R, y = bar centre + R (R = the drawn bend radius, `bend_r()`: 20 mm under
+  19.4.1, 3.5 db before), the others equally spaced between them. Dot size: true size was asked first ("size of
+  longitudinal rebar show as actual diameter rebar"), then a 30 mm presentation dot was tried ("try dot size 30 mm.
+  for present rebar", BANWA2 S-303 R10 - R12); settled 2026-11-28 as one 1.1 mm dot, the size in the callout
+  (19.4.1).
 - Changing a cap's depth or bars on the drawing is a drawing revision, not a strength check: state on the sheet that
   the revised caps are not rechecked until they are.
 - **A single-pile cap** carries its bars each way as **top bars with legs down** to the cover over the pile top (an
@@ -254,6 +254,30 @@ arrangement.
   one representative storey between an UPPER FLOOR and a LOWER FLOOR (beam and slab), tie zones A / B / C with Lo, the
   lap at mid-height, first tie 50 mm - with no project level or size on it (BANWA2 S-301 view 1, `col_typical`).
 - An **open up-arrow (⇧)** in a cell means "same as the floor below".
+- **Base piece larger than the column above** (user, 2026-11-08, NSO: "in practical column from base to ground can be
+  larger than above which inside the building - base to ground with 400x400 and maintain 300x300 for floor above").
+  - The piece from the footing to the ground floor beams is its own section in the model, with its own mark (NSO
+    CS1 400 x 400 under the 300 x 300 columns).
+  - It has its own row at the bottom of the schedule.
+  - The foundation plan draws it at its size with the column marks; the ground floor plan shows its outline hidden
+    round each column.
+  - The typical arrangement shows the column above starting on starter bars at its own bar positions, cast in the
+    base piece (Ld) and lapped above the slab. The base piece bars end with 90 deg legs in the footing and under the
+    beam top.
+  - A mark is the whole column line (base piece and floors above), so one mark on the foundation plan gives every
+    storey's bars.
+  - Worked example: NSO 3101, 3102, 3303 A58 (`nso_columns.py`, `layout.STUB`, `layout.COLUMN_MARKS`), bars from
+    `calc_columns.py`, checked by `nso_columns.check_marks` (a `!!` when a mark's bars fail at one of its columns).
+- **The project's typical column arrangement follows its frame type** (user, 2026-11-08, NSO markup of A58: "change
+  to intermediate ductile moment frame column detail, lap splice should be done at middle range along height").
+  - An intermediate frame takes DPT 1301/1302-61 5.2.7.4: DB10 hoops (decision D3); s0 = min(8 db, 24 dh, b / 2,
+    300) over lo = max(Hc / 6, b, 500) from each joint face, first hoop ≤ s0 / 2; ≤ 2 s0 between; s0 through the
+    joints; the laps in the middle zone, left and right staggered about 1.0 m, offset 1:10.
+  - The dimensions stay at one side in the TYPICAL_DETAILS 3.1 order (lap innermost, the lo chain, Hc outermost),
+    and the leaders take the other side, their knees in the order of their tips.
+  - The schedule writes the hoops as "lo / MID" (DB10@100 / 200); a storey's bars may differ (8-DB20 GF - 2F, 4-DB20
+    on the roof storey), each storey checked on its own.
+  - Worked example: NSO 3303 A59.
 - In the elevation:
   - First tie **50 mm** from the slab faces.
   - Bars cranked at the lap above the slab.
@@ -396,7 +420,8 @@ Plan required. One plan is enough unless bars change with height.
 
 **Drawing practice [FIG]:**
 - Scale 1:25.
-- Nosing bar shown.
+- Nosing bar shown in the EIT figures. **Office: no nosing bars** unless the architect or the engineer asks
+  (STAIRCASE §4.1; user, 2026-11-28, NSO ST-3 / ST-4: "i delete nosing bar no need for that").
 - Landings with top and bottom mats.
 
 ---
@@ -405,8 +430,10 @@ Plan required. One plan is enough unless bars change with height.
 
 ### 19.4 Reinforcement graphics (extend §12)
 
-- Bars are drawn on their centreline with bends at R = 3.5 db, never sharp corners.
-- Dots are true size, min. 1.1 mm. At 1:5, bars along their length are true-width filled strips.
+- Bars are drawn on their centreline with filleted bends, never sharp corners: R 20 mm under the drawn conventions
+  (19.4.1), R = 3.5 db on the issued standard sets.
+- Dots are one size, 1.1 mm (19.4.1); on the issued standard sets true size with a 1.1 mm minimum. At 1:5, bars along
+  their length are true-width filled strips.
 - Plain dowels are outline only; end-on they are a circle with a cross.
 - **Stirrups and ties wrap their corner bars:**
   - Each stirrup corner is an arc concentric with its corner bar, radius = bar radius + half the stirrup diameter, so the corner bars sit inside the bends and touch the stirrup.
@@ -422,6 +449,11 @@ Plan required. One plan is enough unless bars change with height.
 - **Re-entrant (concave) corners** (stairs, slab steps, haunches, kinks): a tension bar is never bent round one. The bars cross, each anchored past the corner (office rule; ACI SLAB-204; applied on 1126 in 2026-09).
 - **Column ties:** every corner and alternate longitudinal bar is held by a tie corner or a crosstie hook, and no bar is > 150 clear from a held bar. A tie leg running past a bar does not hold it (EIT 7.10.5.3; tie types on 1103).
 - **Plain dowels** (slab-on-ground joints) are plain RB, half greased. Deformed bars lock the joint.
+- **A project section through a slab on ground shows what it bears on** (user, 2026-11-27, markup of NSO A83:
+  "refine annotation and add hatch showing subbase"): the sand bed hatched AR-SAND and filled to the soffit with the
+  PE sheet just under the slab, the subbase / compacted fill below hatched GRAVEL, a thickened edge on the subbase
+  (no sand under it) - as the standard 1126/1 - and each layer named by a leader, never by loose text across the
+  section (NSO 3308 GS1, `nso_steps.gs1`).
 - Transverse bar sets are placed in alternate planes (shown in a bar-plane view).
 - At small scale, dots are drawn clear of other bars, and bars at bends sit inside the bend.
 - **Reinforcement of an adjoining element is grey dashed** (user correction, 2026-10-09, BANWA2 tank-wall section:
@@ -460,7 +492,8 @@ Plan required. One plan is enough unless bars change with height.
 - **Bars across a hooked bar, cut in the section, sit on the line through the centres of its hook fillets** (user,
   2026-11-22, IHR markup of pile caps A5: "align dot rebar inside line center of hook fillet"). The end dots sit at
   the fillet centres and the rest are spaced evenly between, on the inside of the bend: above bottom bars hooked
-  up, below top bars with legs down. The fillet centre is 3.5 db from the bar centre line (the radius of `bar()`).
+  up, below top bars with legs down. The fillet centre is the drawn bend radius from the bar centre line
+  (`bend_r()`: 20 mm under 19.4.1).
   Worked example: IHR `ihr_fdn.fillet_dots`, pile caps PC1 - PC4.
 - **Parts inside or beyond the section plane are grey hidden lines** (same markup: "grey hidden line"). On IHR these
   are the pile head embedded in a cap and the perimeter ties seen beyond in a cap section: hidden linetype,
@@ -472,6 +505,43 @@ Plan required. One plan is enough unless bars change with height.
   ties (3 sets) are equally spaced along the legs, between the top bars and the hooks, each on the leg lines (user,
   2026-11-23, IHR markup of A8: "equally distribute with main rebar alignment concern"). Worked
   example: IHR `ihr_fdn.cap_detail`.
+
+#### 19.4.1 Drawn cover, bends and dots (user rule, 2026-11-28)
+
+The engineer's words, on the NSO A84 details DWG: "while draw horizontal line we use constant covering just for draw
+no need actual covering to line we set 35 mm. from concrete edge to horizontal rebar line"; "when hook draw, use
+constant fillet set 20 mm. for fillet"; "dot rebar constant radius just for draw size will be denote in text". Asked
+about the scope, the engineer chose every bar line on a face (horizontal, sloped and vertical).
+
+1. **One drawn cover.** Every bar drawn as a line sits **35 mm** (model) from the concrete face it runs along,
+   whatever the true cover: slab, beam, wall and step bars, the legs of hooks, and the stirrup or tie line in a
+   section. The true cover is in the general notes (TABLE 7) and the notes ("50 mm BELOW THE TOP" stays in the GS1
+   note while its mesh is drawn 35 under the top). A bar that sits on something other than a face keeps that
+   geometry plus 35: pile-cap bottom bars sit 35 over the pile tops, which are embedded 75 in the cap. Helper
+   `bar_line(true_offset)`.
+2. **One bend radius.** Every bend and hook of a bar is drawn at a **20 mm** centreline radius, whatever the bar
+   (`bend_r()`, used by `bar()`); the required bend diameter is in the general notes. Stirrup and tie corners are
+   drawn at the same 20 mm radius, concentric with their corner bars.
+3. **One dot.** Every bar dot is one size, **0.55 mm radius plotted** (a 1.1 mm dot; 13.75 mm at 1:25), whatever the
+   bar; the bar size is in the label.
+4. **Dots on the fillet line** (user rule, 2026-11-28: "dot rebar need to align same alignment as horizontal rebar
+   hook fillet or 20 mm. (fillet radius)"): a dot that sits on a bar line - distribution bars, nosing bars, bars in
+   a hook or a corner, the corner and side bars inside a stirrup - has its centre on the line through the hook
+   fillet centres of that bar, **20 mm** from the bar line on its inner side. With the 35 mm line the dots are 55 mm
+   from the face (NSO B7 300 x 600, beam schedule, column sections, ST-3 distribution and nosing bars). Helper
+   `dot_off(r, d_line)` (20 under the conventions, else touching: r + d_line / 2). Where a slab's top bar line runs
+   over a beam, the beam's hoop line coincides with it, as the engineer drew B7.
+5. **Dots along a bar that ends in a bend are spaced evenly to the bend** (the engineer's A84 DWG of NSO GS1,
+   adopted 2026-11-28): from the first position (100 mm off a joint or face) to the bend's fillet centre, the last
+   dot in the bend, the number of spaces rounded up from the bar spacing (GS1 DB12@200 across 1.29 m: 8 dots at
+   about 184). The drawn spacing is a picture of the bars; the spacing is in the label. A thickened edge with the
+   mesh turned down shows no extra edge bars unless the design has them.
+
+Engine: `td_engine.drawn_conventions()` sets `DRAW_COVER` 35, `BAR_FILLET` 20, `DOT_PAPER` 0.55 and `HATCH_EDGE`
+(EIT §19.2.1); `beam_schedule.draw_section` follows `DRAW_COVER`. The options are opt-in: new sets and project sets
+call it; the issued standard sets (general notes, typical details) keep true-size drawing until their next revision,
+which adopts it. Worked example: NSO A85, sheets 3301 – 3308 (`nso_engine`, `nso_steps`, `nso_stair`,
+`nso_columns`, `nso_caps`); on 3308 the ST-3 bars as the engineer redrew them on the A84 DWG.
 
 ### 19.7 Bar ends and lap splices (office rule, user 2026-09-30)
 - **Bar ends are plain**: no slash / tick at the end of a straight bar on any drawing. A plain end means the bar stops; a bar drawn to a break line continues; hooks are drawn as bent.

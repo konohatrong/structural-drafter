@@ -43,8 +43,9 @@ Reference jobs:
    come from the general-notes tables, cited as "TABLE n".
 2. **Bars with the helpers** (`bar`, `strip`, `dot` / `rdot`, `stirrup`, `crosstie`, `lap_crank`, `dist_line`,
    `dowel_end`):
-   - real bends at R = 3.5 db;
-   - dots true size and at least 1.1 mm;
+   - new and project sets call `td_engine.drawn_conventions()` (RC §19.4.1, EIT §19.2.1, user rule 2026-11-28):
+     bar lines 35 mm from the face they run along (`bar_line`), bends and hooks R 20 mm (`bend_r`), one 1.1 mm dot,
+     hatches grey with a grey boundary; the issued standard sets keep R = 3.5 db and true-size dots until revised;
    - stirrups wrapping their corner bars;
    - plain bar ends and cranked laps.
 3. **Focus rule.** Only the subject of a detail is at full weight. Other elements go through `nf_hatch` with grey

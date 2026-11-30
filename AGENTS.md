@@ -61,6 +61,7 @@ Fix the disagreement in the documents, not only in one drawing.
 | General-notes sheet | `GENERAL_NOTES_DRAWING_INSTRUCTION.md` §0, plus the material content file |
 | Floor plans (pile, foundation, floor, roof), A1 project sheets | `FLOOR_PLAN_DRAWING_INSTRUCTION.md` (FP0 project settings first), RC §14 |
 | A `!!` build warning | `DRAWING_PRODUCTION.md` §3 |
+| "Check comment": the engineer's PDF comments and DWG edits | `DRAWING_PRODUCTION.md` §1.2; `python -m drafter.markups` |
 | Hand a standard set for review, or issue it | `standard_drawings/README.md` |
 | Anything with MIDAS GEN NX (API, model from drawings, loads, results, report, plug-in) | `midas/MIDAS_GEN_NX_INSTRUCTION.md` (rules M1 – M12 and its router), then `midas/README.md` |
 

@@ -101,10 +101,12 @@ is frozen, so everything printed on the sheets is settled **before** the copy:
    contents (PDF only, or PDF + DWG with fonts and CTB). The row is set once in the project's engine (CHATAM
    `ch_engine.REV`), dated the **issue** day, not the day the set was started.
 2. Rebuild and plot **every** set with that row, the drawing list last (`DRAWING_PRODUCTION.md` §1.1); a clean build
-   (no `!!`) and the AutoCAD plot. **An issue carries no working notes**: the plan and section sheets are built without
-   the development notes and the preliminary member tables of the review prints (legends, the drawing list, schedule
-   notes and the general notes stay); the review prints keep them (user, 2026-10-20, NSO markup of Rev A: "no need to
-   show when publish"; NSO `build.py --publish`, checked by `publish_issue.py`).
+   (no `!!`) and the AutoCAD plot. **Project sheets carry no notes blocks**, in an issue or a review print: no
+   development notes, no preliminary member tables, no notes or design summaries beside the schedules and details
+   (user, 2026-10-20, NSO markup of Rev A: "no need to show when publish"; 2026-11-19, NSO markups of A64 and A67:
+   "delete" over the notes of the plans, the section, the beam and column schedules and the pile cap details). The
+   general notes are the issued standard sheets bound into the set (`GENERAL_NOTES_DRAWING_INSTRUCTION.md` §8 item
+   8); labels, legends, tables and the drawing list stay. Calculation summaries go in `05 Calculation`.
 3. Check each page before copying: the revision row and date on every sheet, the drawing list against the sheets.
 4. Create `09 Publish\YYYYMMDD - <set> Rev <R> - <purpose>\PDF\`: the merged set (bookmarked) and one PDF per sheet
    named `<CODE>-ST <No.> Rev <R> - <title>.pdf`. The script refuses to run when the folder exists.

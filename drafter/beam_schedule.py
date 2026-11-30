@@ -284,6 +284,7 @@ def _inner_legs(top_xs, bot_xs, n_inner):
 def draw_section(sp, cx, ytop, b, h, c, set_, slab, S, warn):
     """one section, beam top centre at (cx, ytop), model mm"""
     from drafter.td_engine import pline, dot, rdot, stirrup, crosstie, zbreak
+    from drafter import td_engine as _td
     cov, clear, fl = set_["cover"], set_["layer_clear"], set_["flange"]
     st = c["stirrup"]
     ds = st["db"]
@@ -301,10 +302,17 @@ def draw_section(sp, cx, ytop, b, h, c, set_, slab, S, warn):
     T = {"db": c["top"]["db"], "layers": totals(c["top"]["layers"])}
     B = {"db": c["bot"]["db"], "layers": totals(c["bot"]["layers"])}
     rt, rb = rdot(T["db"], S), rdot(B["db"], S)
-    xt0, xt1 = x0 + cov + ds + T["db"] / 2, x0 + b - cov - ds - T["db"] / 2
-    xb0, xb1 = x0 + cov + ds + B["db"] / 2, x0 + b - cov - ds - B["db"] / 2
-    yt = ytop - cov - ds - T["db"] / 2
-    yb = y0 + cov + ds + B["db"] / 2
+    Rt, Rb = _td.dot_off(rt, ds), _td.dot_off(rb, ds)                 # stirrup corners, concentric with the bars
+                                                                      # (20 under the drawn conventions)
+    if _td.DRAW_COVER is not None:          # drawn (user rule, 2026-11-28; RC 19.4.1): the stirrup line DRAW_COVER from
+        sl = _td.DRAW_COVER                 # the faces, the corner bars concentric with its corners; cover in the notes
+        xt0, xt1, xb0, xb1 = x0 + sl + Rt, x0 + b - sl - Rt, x0 + sl + Rb, x0 + b - sl - Rb
+        yt, yb = ytop - sl - Rt, y0 + sl + Rb
+    else:
+        xt0, xt1 = x0 + cov + ds + T["db"] / 2, x0 + b - cov - ds - T["db"] / 2
+        xb0, xb1 = x0 + cov + ds + B["db"] / 2, x0 + b - cov - ds - B["db"] / 2
+        yt = ytop - cov - ds - T["db"] / 2
+        yb = y0 + cov + ds + B["db"] / 2
     top_xs = _bar_x(T["layers"][0], xt0, xt1) if T["layers"] else [xt0, xt1]
     bot_xs = _bar_x(B["layers"][0], xb0, xb1) if B["layers"] else [xb0, xb1]
     for k, n in enumerate(T["layers"]):
@@ -313,7 +321,6 @@ def draw_section(sp, cx, ytop, b, h, c, set_, slab, S, warn):
     for k, n in enumerate(B["layers"]):
         for x in (bot_xs if k == 0 else _bar_x(n, xb0, xb1)):
             dot(sp, (x, yb + k * (B["db"] + clear)), rb)
-    Rt, Rb = rt + ds / 2, rb + ds / 2
     stirrup(sp, (xt0, yt, Rt), (xt1, yt, Rt), (xb1, yb, Rb), (xb0, yb, Rb), hook)
     sm = re.match(r"^\s*(\d+)\s*-\s*DB(\d+)", str(c.get("side") or ""), re.I)
     if sm:                                                            # side-face bars, n per face, inside the legs
@@ -322,7 +329,8 @@ def draw_section(sp, cx, ytop, b, h, c, set_, slab, S, warn):
         y_lo = yb + (len(B["layers"]) - 1) * (B["db"] + clear)
         for k in range(1, n + 1):
             y = y_hi + (y_lo - y_hi) * k / (n + 1)
-            for x in (x0 + cov + ds + dbs / 2, x0 + b - cov - ds - dbs / 2):
+            sx = (_td.DRAW_COVER + _td.dot_off(rdot(dbs, S), ds)) if _td.DRAW_COVER is not None else cov + ds + dbs / 2
+            for x in (x0 + sx, x0 + b - sx):
                 dot(sp, (x, y), rdot(dbs, S))
     if st["legs"] > 2:
         n_in = st["legs"] - 2

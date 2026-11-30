@@ -86,6 +86,15 @@
     - last structural riser = `R + t_s − t_up`;
     - all others = R.
   - Note this on the drawing (ST-1 note 8).
+  - **Horizontally too:** the structural riser stands one riser finish **behind** the AR finished riser face, so
+    the structural nosings sit that much further along the walking direction (user, 2026-11-22, NSO markup of A76:
+    "tread finish not align to AR?"; the AR A5-01 draws its own structure 50 behind and 50 under its finish). With a
+    50 finish on treads and risers, every structural riser is 50 from the AR riser line, the first one into the
+    flight and the last one back toward the upper floor (NSO 3306: riser 1 at D + 50, riser 23 at D - 50, on the D
+    beams).
+- **A section cut along an edge beam or stringer** (the cranked beam under a flight's edge) shows one solid: the
+  stair's top profile and the beam's soffit in one outline, no soffit line of the slab inside it (user, 2026-11-22,
+  NSO markup of A76: "merge stair slab depth with beam depth").
 - **Riser count:** `NR = round(ΔFFL / R_target)`, then `R = ΔFFL / NR`. There are `NR − 1` treads per flight **between floors**, because the last "tread" is the upper floor or landing.
 - **Headroom:** check it graphically on the section. Draw a line 1.90 m (or 2.10 m) above the pitch line and confirm that no beam or slab soffit crosses it.
 
@@ -119,6 +128,7 @@ The system decides the main-bar direction, which face is in tension, and where t
 **Rules:**
 - **Span for moments:** the horizontal projection, with the load per horizontal m² (§3). Span for the thickness check: the inclined length, which is conservative.
 - **Mark every support:** show and tag each supporting beam or wall on the section (`B1 200x400 – SEE BEAM SCHEDULE`). A stair must never "float".
+- **Steps on a supported slab take a flat soffit** (user, 2026-11-27, markup of NSO A82: "flat no need stepped"): entrance steps and short flights spanning between beams or cantilevering from one are a waist slab - a straight (sloping) soffit with the steps formed on top - not a stepped (sawtooth) slab of constant thickness. The waist is measured at the step roots; the dead load is waist + riser / 2; the main bars run straight, parallel to the soffit or along the root line, so none bends round an inside corner (§4). A flat run of soffit under a toe tread is kept where it is the lowest tread's own slab (NSO 3308: ST-4 waist 250 between the grid 5 / 6 beams, ST-3 200 cantilevering from B7; `nso_steps.waist`, `calc_steps.py`). Under a cantilever the engineer keeps the soffit flat at the toe level back to the support (user, 2026-11-27, A83: "this shape better": ST-3 350 deep at B7) and **ties the back span into the beam behind** (A83: "embedded rebar to beam on the right"): the top bars run straight into that beam and hook down, lapped with the cantilever bars over the support. The cantilever moment then splits between the support beam's torsion and the back span: check the support beam for the full torque and the back beam for its uplift share with the support's torsional stiffness cracked (NSO `calc_steps.b3_share`: B3 62 %, 63.6 of 74.8 kN m).
 - **Landings in type B:** a landing is part of the span and needs top and bottom mats [STD FIG 6.12–6.13].
 - **Transverse main bars (types D/E):** the section across the flight becomes the main reinforcement view. The plan shows the bar direction with the EIT one-way arrow [STD §12.2-6, in `RC_DRAWING_RULES_EIT-011006-19.md`].
 
@@ -219,7 +229,7 @@ Numbered from the soffit upward:
 
 ### 4.3 Hooks, bends and laps [ACI] [OFF]
 
-- **Bends:** inside diameter 6 db (drawn at centreline R = 3.5 db). 90° hook extension ≥ 12 db. 180° hook ≥ 4 db and ≥ 65.
+- **Bends:** inside diameter 6 db (drawn at centreline R 20 mm under RC §19.4.1; 3.5 db before). 90° hook extension ≥ 12 db. 180° hook ≥ 4 db and ≥ 65.
 - **Tension laps (class B, fc' 240, SD40), office values:**
   - DB10 = 500;
   - DB12 = 600;
@@ -318,6 +328,12 @@ Worked example: CHATAM `ch_stair.section` (bars 1 - 4).
    - levels;
    - handrail fixings, or "SEE ARCH.";
    - stair mark.
+   - **Over the AR stair section in grey** (user, 2026-11-22, NSO: "create ST-1 section detail with AR grey
+     overlaid"): the architect's section of the same flights behind the view as a colour 9 xref (the plans' AR
+     background method, FLOOR_PLAN_DRAWING_INSTRUCTION FP15), its grid line and ±0.00 on the view's, clipped to the
+     view; each section looks the way the AR section looks, so the overlay is a plain move. The structural profile is
+     the AR finished profile less the finish (SFL = FFL - finish), so the AR FFL line runs one finish above the
+     structural top. Worked example: NSO `04 Code\drawings\nso_stair.py` (3306, over A5-01 of the 691103 DWG).
 3. **Cross-section** normal to the flight or vertical at mid-tread, 1:10. It must show:
    - bar spacing across the width;
    - top/bottom layers;
@@ -395,10 +411,10 @@ cross-section to a stair detail set.
   - Show the slab top and bottom bars thin, labelled `FLOOR SLAB (BY OTHERS)`.
 - **Bars along their length:**
   - Draw on the bar centreline.
-  - Bends filleted at R = 3.5 db (the `bar()` helper), never sharp.
+  - Bends filleted, never sharp: R 20 mm under RC §19.4.1 (the `bar()` helper), bar lines 35 mm from the faces.
   - Hook legs vertical.
 - **Bars cut in section:**
-  - Filled dots, true size, min. 1.1 mm plotted.
+  - Filled dots, one size, 1.1 mm plotted (RC §19.4.1).
   - **At 1:20**, a distribution dot at its true position would merge with the 0.50 main-bar line. Draw it `r + pen/2 + 0.4 mm` clear of the main bar instead, i.e. schematic position [RC §19.4].
   - At 1:10 true positions are fine.
 - **Cross-section at 1:10:**

@@ -121,7 +121,8 @@ Text is wrapped using the **real glyph advances** of Arial Narrow (average ≈ 0
 
 ### 2.3 Bars at small scale
 
-- At 1:20 and smaller a bar dot is drawn at the **1.1 mm minimum**, larger than true size.
+- At 1:20 and smaller a bar dot is drawn at the **1.1 mm minimum**, larger than true size; under the drawn
+  conventions (RC §19.4.1, 2026-11-28) every dot is that one size.
 - Vertical-bar dots are placed **clear** of horizontal bars and bends: dot edge ≥ 0.3–0.4 mm from the bar line.
 - Bars at a U-bend or L-bend sit **inside the bend**, touching its inner face, e.g. the free-end verticals at ±60° inside the U (3/5004).
 - The view carries a note "… DRAWN OFFSET FOR CLARITY".
@@ -149,6 +150,10 @@ This applies to every drawing.
 - **Extension lines start clear of other text.** A long dimension over a chain (e.g. "8125 (FIELD SPLICE)" over the 1250 panels) starts its extension lines just below the chain, not at the object, so they never pass through the chain's text.
 - **A dimension says what it measures** when that is not plain from the two edges it spans (user rule, 2026-10-17: "what this dimension refer to", Helicon Staircase 5102 A1): draw both things it measures to, and give it a short name, not a requirement. On the base plate plan of 5102 the 460 measured the stringer foot, whose end cut was not drawn; A2 draws the end cut as a labelled line and writes "460 STRINGER FOOT, END CUT AT ITS CENTRE".
 - **Requirements belong in the notes, not in dimension text.** Write "≥ 156 (K3.1A)" in the general notes. The dimension shows only the value (159), so it stays short enough to sit between its arrows.
+- **Grid bubbles end the grid lines, outside every dimension tier** (user rule, 2026-11-19, NSO markup of A67 on the
+  roof section 3201: "align grid bubble properly it crash with gridline"). The grid-to-grid chain sits between the
+  view's own dimensions and the bubbles; a chain placed beyond the bubbles drags its extension lines through them.
+  Order from the view outwards: member dimensions, the grid chain, the bubbles (NSO `nso_section._section`, `zd`).
 - **One dimension, one place.** If a plan already dimensions a plate and its holes, the elevation and the section do not repeat them. Repeated chains are what end up crossed by leaders.
 - **Inclined chains** (e.g. along a diagonal) use `dim(..., angle=member angle)`, with every link offset the same distance from the axis. The check treats collinear links as a chain, not a crossing.
 - **Check:** `check_dims()` runs in `capture()` for every view. It prints `!! <view>: extension line of 'A' crosses dimension line 'B'`, `dimension lines 'A' and 'B' cross`, and `<layer> line runs through the dimension text 'A'`.
