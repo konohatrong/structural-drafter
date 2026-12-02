@@ -18,6 +18,7 @@ quoted are examples, not defaults.
 | Run the analysis, read results, write the calculation report | M10, `calc-report/CALC_REPORT_GENERATION.md`, `examples/` |
 | Make or package a plug-in | `plugins/PLUGIN_GUIDE.md` (mandatory), `api/MAPI_GUIDE.md` §13 – §14 |
 | How the library writes an object | `lib/midas-gen-python/midas_gen/` (`lib/README.md` says where) |
+| A new GEN NX version: what changed in the API and results, what to re-check | `api/GEN_NX_RELEASES.md`, M2.4 |
 
 ---
 
@@ -40,6 +41,12 @@ quoted are examples, not defaults.
 2. `midas_gen` calls `sys.exit(0)` with a red box when the connection is refused, so **exit code 0 does not mean the
    script reached GEN NX**. Check the output, or probe `/ope/PROJECTSTATUS` first.
 3. Run from PowerShell or Python with `PYTHONIOENCODING=utf-8`, as for plotting (`AGENTS.md` §4).
+4. **Program version.** The behaviours in M5 were found on **GEN NX 2026 v2.1** and stay the rule on a newer version
+   until a live probe on a throwaway copy shows otherwise. Write the version GEN NX reports into the model's
+   `MODEL_LOG.md` row. When a new release comes, digest its release note into
+   [`api/GEN_NX_RELEASES.md`](api/GEN_NX_RELEASES.md) and run its first-session checks before the first write on it
+   (release note GEN NX 2027 v1.1, 2026-12-02: new DPT wind / seismic load endpoints, corrected manual key names, and
+   fixes to results such as ACI punching shear by the Code method, which was 0 in v2.1).
 
 ## M3. Data, units and IDs
 
@@ -144,7 +151,7 @@ A write changes the user's open model at once, with no undo through the API.
 | `POST /doc/IMPORTMXT` | **Replaced the whole open model** with a partial MCT (5 120 nodes → 0) and still replied "command complete" | **Never** on a live model. MCT import is a GUI action on a saved copy. `/doc/EXPORTMXT` (read-only) is safe |
 | `/db/MADO`, `/db/SBDO`, `/db/DOEL` | Domain tables are read-only through the API | Organise with structure groups (`SLAB_<L>`, `SLAB_<L>-Pxx`) |
 | `/db/RCHK` | 404 in the current GEN NX | Enter rebar in the GUI; read it back from the MCT export |
-| `/db/posl` | Usually empty | Seismic parameters from the MCT `*SEIS` block, checked against the base shear |
+| `/db/posl` | Usually empty | Seismic parameters from the MCT `*SEIS` block, checked against the base shear. GEN NX 2027 v1.1 adds static wind (DPT 1311-50) and seismic (DPT 1301/1302-61) load endpoints: probe them before relying on them (`GEN_NX_RELEASES.md` §1) |
 | `/db/BMLD` with a case or load group that does not exist | `Error: Wrong Field` | `PUT /db/STLD` and `/db/LDGR` first |
 | `POST /ope/AUTOMESH` | The reply also lists split beams; a warning-only reply still makes the mesh; a used `DOMAIN_NAME` fails | Find new plates by diffing `ELEM` before and after; check `/db/MADO` for names (`06` §4). Voids, interior nodes / lines (`"OPTION":"User"`), drop panels and `/db/RIGD`: `06` §4.1 |
 | `POST /ope/AUTOMESH` on a boundary line longer than the mesh size | The line is split again; plates already meshed beside it do not get the new node (no connection) | One mesh size for every zone of a floor; new lines end on existing nodes (`08` §5.2, §6.1). Pre-split pieces: `ceil(L / size)`, never `round` (13 m at 0.40 → 0.406 m pieces, split again, the next mesh failed) |
@@ -271,6 +278,12 @@ PDFs does not extract cleanly, so render the pages and read them as images (`01`
    That is the name in the request (`LOAD_CASE_NAMES`); the reply's `Load` column gives the bare name (`SW`, `U1`):
    match on the name before `(` (BCR r01, 12/10/2026).
 6. Storey drift on meshed columns: between storey-level nodes on each column line, not per element.
+7. **Design and storey results from GEN NX 2026 v2.1 or earlier** are suspect where a later release fixed them: ACI
+   318-19 / -25 punching shear by the Code method (all 0), storey drift with nested SRSS combinations, RS storey
+   shear, wall forces under support settlement, planar surface springs on vertical plates (acted in global Z). Rerun on
+   the fixed version or check by hand before such a result is used; the list is in `api/GEN_NX_RELEASES.md` §3
+   (release note GEN NX 2027 v1.1, 2026-12-02). Result-table request keys follow the corrected manual names there
+   (`X_DIR`, `TORSIONAL_IRREGULARITY_X`, `BEAMFORCEVBM` …).
 
 ## M11. Plug-ins
 
