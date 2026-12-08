@@ -986,6 +986,9 @@ North arrow on every plan sheet, same size and place; the plan always drawn in t
   scale, and XCLIPped to the view. Where AR notes stand close over the structure, the clip follows the structure's
   outline (a polygon, e.g. a fixed height over the sloping roof) so no AR text is cut. Worked example: NSO 3201 A45,
   the roof frame SB1 over AR section C (`nso_section.ar_section`, `AR_SEC_C`, clip 120 mm over the SB1 top).
+  - **The overlay is a coordination aid: it comes off once the structure is agreed** (user, 2026-12-08, NSO markup of
+    A96 on 3201: "remove AR overliad"): the agreed roof section is drawn without the AR behind it. A detail that
+    shows an AR element the structure carries (3201 DETAIL 1, the gutter on its bracket) keeps its AR background.
   - **A structure line the AR draws is read from the AR file, not from an AR note** (user, 2026-10-18, NSO markup of
     A45: "align top of rafter to this line (provided by AR)"): where the AR note and the AR drawing disagree (roof
     "3 %" written, the truss chord drawn at 5.24 %), the structure follows the line the engineer points to. Read
@@ -1112,4 +1115,5 @@ North arrow on every plan sheet, same size and place; the plan always drawn in t
 | 2026-11-19 | NSO markup of A65 (user): a column part ending under the level (base piece) in the legend (FP14.1); the steel member schedule on every plan framing steel (FP14.2); steel members of one section share one mark (steel S3.3) |
 | 2026-11-19 | NSO markup of A68 (user): a beam on the toilet step line (GB2 rule, FP9.2); a purlin on every free roof edge (FP9.2); no VOID labels on a level without floor (FP9.4); the steel member schedule on every sheet with structural steel, beside the legend (FP14.2); drawn profiles = mark sections (steel S4.15) |
 | 2026-11-19 | NSO markup of A67 (user): purlins marked on themselves, no pitch note (FP9.2); no pile-cap legend row (FP14.1); what the AR gives is not restated (FP15); no notes on any project sheet (PROJECT_WORKFLOW W4.1); grid chain inside the bubbles (guide §2.4.1) |
+| 2026-12-08 | NSO markup of the Thai A96 (user): the AR overlay comes off an agreed section; a detail of an AR element keeps it (FP15) |
 | 2026-10-10 | From the user's corrections of 08 - 09/10 recorded in the BANWA2 work transfer R01 of 09/10/2026, `instructions/PLAN_ANNOTATION_IMPROVEMENT.md` and `DRAWING_QUALITY_LESSONS.md`: vertical members classified below / above the cut, RC walls with a fine grey hatch (FP9.1); slab edge at the physical member faces (FP9.3); mark at the reference-span midpoint, bracket only for receiving main beams and transfer beams carrying CX columns, MIDDLE_CENTER bracketed / BOTTOM-TOP_CENTER plain anchors, collision order (FP10.2); transparent slab tags (FP10.3); column marks at symbol corners (FP10.4); piles under caps hidden, standard pile patterns, every support classified once (FP13.2) |

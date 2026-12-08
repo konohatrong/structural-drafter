@@ -351,8 +351,12 @@ def draw_section(sp, cx, ytop, b, h, c, set_, slab, S, warn):
             warn(f"beam schedule: {st['legs']} legs not drawn (up to 4)")
 
 
-def draw(sp, marks, settings=None, S=25, txt_layer="S-TXT_2.5_MM", lines=("S-TTLB", "S-TTLB-THIN"), warn=None):
-    """the schedule at full size in model space, its top-left corner at (0, 0); returns the marks drawn"""
+def draw(sp, marks, settings=None, S=25, txt_layer="S-TXT_2.5_MM", lines=("S-TTLB", "S-TTLB-THIN"), warn=None,
+         tags=None):
+    """the schedule at full size in model space, its top-left corner at (0, 0); returns the marks drawn.
+    tags: the section columns to show (default all of TAGS, the office form). A sheet may split the marks into tables
+    that show only the columns their marks use (NSO 3301, engineer 07/12/2026: "condense beam detail ... much waste
+    space"); a mark with bars in a column left out is reported"""
     from drafter.td_engine import text, line, TA
     from drafter import td_engine
     warn = warn or td_engine.warn
@@ -360,15 +364,20 @@ def draw(sp, marks, settings=None, S=25, txt_layer="S-TXT_2.5_MM", lines=("S-TTL
     set_.update(settings or {})
     LT, LB = lines
     t = lambda s, x, y, al=TA.MIDDLE_CENTER, st="AN": text(sp, s, (x, y), TH * S, txt_layer, al, style=st)  # noqa
+    tags = list(tags or TAGS)
+    for mk, m in marks.items():
+        lost = [t_ for t_ in m["cols"] if t_ not in tags]
+        if lost:
+            warn(f"beam schedule: {mk} has bars in {lost}, not among the columns drawn {tags}")
     x_size, x_sec = W_NO * S, (W_NO + W_SIZE) * S
-    xs = [x_sec + k * W_SEC * S for k in range(len(TAGS) + 1)]
+    xs = [x_sec + k * W_SEC * S for k in range(len(tags) + 1)]
     W, hh, y = xs[-1], H_HEAD * S, 0.0
     line(sp, (0, y), (W, y), LT)
     t("NO.", W_NO * S / 2, y - hh, st="ANB")
     t("SIZE (mm)", x_size + W_SIZE * S / 2, y - hh, st="ANB")
     t("SECTIONS", (x_sec + W) / 2, y - hh / 2, st="ANB")
     line(sp, (x_sec, y - hh), (W, y - hh), LB)
-    for k, tag in enumerate(TAGS):
+    for k, tag in enumerate(tags):
         t(tag, (xs[k] + xs[k + 1]) / 2, y - 1.5 * hh, st="ANB")
         if k:
             line(sp, (xs[k], y - hh), (xs[k], y - 2 * hh), LB)
@@ -384,7 +393,7 @@ def draw(sp, marks, settings=None, S=25, txt_layer="S-TXT_2.5_MM", lines=("S-TTL
         t(f"{b} x {h}", x_size + W_SIZE * S / 2, top - rh / 2)
         ysub = top - band
         line(sp, (x_sec, ysub), (W, ysub), LB)
-        for k, tag in enumerate(TAGS):
+        for k, tag in enumerate(tags):
             xa, xb = xs[k], xs[k + 1]
             for j in range(1, 4):
                 line(sp, (xa, ysub - j * H_SUB * S), (xb, ysub - j * H_SUB * S), LB)

@@ -19,7 +19,11 @@ DUMMY SHOWING THAT SLAB IS A PART OF BEAM"; "ADD PROPER BREAK LINE").
 
 1. Columns **NO. | SIZE (mm) | SECTIONS**; under SECTIONS five **fixed** columns: **END SUPPORT | MID SPAN | CONTINUOUS
    SUPPORT | CANTILEVER | ALL SPAN**. A column the mark does not use stays empty (labels kept, no values), so every
-   mark reads at the same place.
+   mark reads at the same place. Where the schedule would take more sheets than its content needs, the marks may be
+   split into tables side by side, each showing only the columns its marks use, the columns fixed within a table
+   (user, 2026-12-07: "can you condense beam detail and footing detail? much waste space there"; NSO 3301: B1 - B4
+   with END / MID / CONTINUOUS, B1C, B2C, RB1, RB1C with CANTILEVER / ALL SPAN, one sheet in place of two;
+   `beam_schedule.draw(..., tags=[...])`, which reports a mark with bars in a column left out).
 2. Under each section its own table **TOP | BOT | STIRRUP | SIDE** (label cell, value cell).
 3. Which columns a mark uses (RC rules §15.3, user 2026-10-07):
    - support and mid-span bars differ: END SUPPORT, MID SPAN, CONTINUOUS SUPPORT; where the design gives one support
@@ -122,3 +126,4 @@ cross ties)").
 | 2026-10-18 | Row form with five fixed columns, TOP / BOT / STIRRUP / SIDE tables, slab dummy with break lines | NSO A38 DWG template |
 | 2026-10-18 | Spreadsheet source; layers `3/3/2`; stirrups with legs `2-RB9@100` | NSO, engineer |
 | 2026-10-18 | Nominal / extra grammar: `/` layers, `+` extra, `N(+M)` shared layer, extra in several layers | NSO, engineer |
+| 2026-12-07 | Split tables with only the columns their marks use (`draw(tags=...)`), to save sheets | NSO, engineer |

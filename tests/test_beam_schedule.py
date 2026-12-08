@@ -100,3 +100,25 @@ def test_draw_example(tmp_path):
     texts = {e.dxf.text for e in ents if e.dxftype() == "TEXT"}
     assert {"B1", "B2", "B1C", "RB1", "3+2 - DB20", "2+1 - DB20", "8+2 - DB20", "3-RB9@100", "2-DB12"} <= texts
     assert not td_engine.WARNINGS
+
+
+def test_draw_column_subset_and_lost_column_warning(tmp_path):
+    """a split table shows only its columns, narrower; a mark with bars in a column left out is reported"""
+    from drafter import td_engine
+    p = tmp_path / "e.xlsx"
+    BS.write_xlsx(p, BS.EXAMPLE)
+    marks, settings = BS.read_xlsx(p)
+    cant = {k: m for k, m in marks.items() if set(m["cols"]) <= {"CANTILEVER", "ALL SPAN"}}
+    assert cant
+    n0, w0 = len(td_engine.msp), len(td_engine.WARNINGS)
+    BS.draw(td_engine.msp, cant, settings, tags=BS.TAGS[3:])
+    ents = list(td_engine.msp)[n0:]
+    texts = {e.dxf.text for e in ents if e.dxftype() == "TEXT"}
+    assert "CANTILEVER" in texts and "ALL SPAN" in texts and "END SUPPORT" not in texts
+    xmax = max(max(e.dxf.start.x, e.dxf.end.x) for e in ents if e.dxftype() == "LINE")
+    assert xmax == pytest.approx((BS.W_NO + BS.W_SIZE + 2 * BS.W_SEC) * 25)
+    assert len(td_engine.WARNINGS) == w0
+    full = {k: m for k, m in marks.items() if "END SUPPORT" in m["cols"]}
+    BS.draw(td_engine.msp, full, settings, tags=BS.TAGS[3:])
+    assert any("not among the columns drawn" in w for w in td_engine.WARNINGS[w0:])
+    del td_engine.WARNINGS[w0:]
