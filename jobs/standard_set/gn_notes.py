@@ -72,7 +72,7 @@ _gds.dimexo, _gds.dimgap, _gds.dimdli = 1.0 * K, 0.6 * K, 5.0 * K        # offse
 
 def wrap_s(s, h, width, style="AN"):
     out, cur = [], ""
-    for w in s.split():
+    for w in td_engine.i18n.para(s).split():                # a second language (opt-in, drafter.i18n)
         t = (cur + " " + w).strip()
         if cur and text_w(t, h, style) > width:
             out.append(cur)
@@ -81,7 +81,7 @@ def wrap_s(s, h, width, style="AN"):
             cur = t
     if cur:
         out.append(cur)
-    return out or [""]
+    return td_engine.i18n.check_lines(out or [""], h, width, style)
 
 
 class Flow:
@@ -154,7 +154,8 @@ class Flow:
                  for r, row in enumerate(allrows)]
         rhs = [TRH + (max(len(c) for c in row) - 1) * TLP for row in cells]
         nl = wrap_s(note, TB, COLW) if note else []
-        tot = LP + 0.6 * K + sum(rhs) + len(nl) * LP + 1.6 * K + (PG if nl else 0.0)
+        tg = 1.6 * K + (0.8 if td_engine.i18n.ACTIVE else 0.0)  # Thai: its marks stand above the cap height
+        tot = LP + 0.6 * K + sum(rhs) + len(nl) * LP + tg + (PG if nl else 0.0)
         self._head(PG + tot)
         self.gap(PG)
         self.need(tot)
@@ -186,7 +187,7 @@ class Flow:
             for cx in xs:
                 line(ps, (cx, yt), (cx, y), "S-TTLB-THIN")
             for k, ln in enumerate(nl):
-                text(ps, ln, (x0, y - 1.6 * K - TB - k * LP), TB, "S-TEXT")
+                text(ps, ln, (x0, y - tg - TB - k * LP), TB, "S-TEXT")
         self.y -= tot
 
     def terms(self, rows, tw=22.0 * K, title=None):

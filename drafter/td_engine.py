@@ -31,6 +31,7 @@ from ezdxf.path import make_path
 from ezdxf.enums import TextEntityAlignment as TA, MTextEntityAlignment as MA
 
 from .pens import PEN, LTS         # pens by colour, LTSCALE: no side effects, so plot.py can read them too
+from . import i18n                 # a second language (opt-in by DRAFTER_LANG); no effect when off
 
 
 # --------------------------------------------------------------------------- project data
@@ -179,7 +180,7 @@ def dimstyle(name, scale):
     d.dimtih = 0            # text aligned with dim line
     d.dimtoh = 0
     d.dimdec = 0
-    d.dimtxsty = "AN"
+    d.dimtxsty = i18n.dim_style(doc)          # "AN"; TH Sarabun on the Thai edition (drafter.i18n)
     d.dimlwd = -1           # ByLayer: the pen comes from the colour (PEN / CTB)
     d.dimlwe = -1
     d.dimclrd = 2
@@ -215,13 +216,28 @@ def line(sp, p1, p2, layer):
 
 
 def text(sp, s, p, h, layer="S-TEXT", align=TA.BOTTOM_LEFT, rot=0, style="AN"):
+    en = style
+    s, style = i18n.draw(sp.doc, s, style)       # a second language (opt-in, drafter.i18n); unchanged when off
+    if i18n.fallback(s, style):                  # a glyph the Thai font lacks: that run in Arial Narrow beside it
+        return i18n.mixed_text(sp, s, p, h, A(layer), align, rot, style, en)
+    if style != en:                              # Thai: on the English baseline (i18n.place)
+        p, align = i18n.place(p, h, align, rot, en)
     t = sp.add_text(s, height=h, rotation=rot, dxfattribs=A(layer, style=style))
     t.set_placement(p, align=align)
     return t
 
 
 def mtext(sp, s, p, h, width, layer="S-TEXT", attach=MA.TOP_LEFT, style="AN", spacing=1.0):
+    en = style
+    s, style = i18n.draw(sp.doc, s, style)
+    if i18n.fallback(s, style):
+        s = i18n.inline_fallback(s, style)
+    if style != en and width:        # Thai: AutoCAD measures Thai MTEXT wider than its TEXT and re-wrapped a line
+        width *= i18n.MTEXT_SLACK    # that fitted (Thai A95 markup); the lines are wrapped already (width 0 is not
+                                     # measured by ezdxf: the details grew past the frame)
     m = sp.add_mtext(s, dxfattribs=A(layer, style=style, char_height=h, width=width))
+    if style != en:
+        m.dxf.line_spacing_style = 2                  # exactly: the tall Thai marks do not stretch the pitch
     m.dxf.line_spacing_factor = spacing
     m.set_location(insert=p, attachment_point=attach)
     return m
@@ -559,7 +575,16 @@ def _draw_note(n, knee):
     else:                    # R and B: leader on the first line
         att, ty = MA.TOP_LEFT, ky + h / 2
     wmax = max(text_w(l, TXT_H) for l in n["lines"]) * 1.04 + 0.5      # box = measured lines, no re-wrap
-    mtext(sp, body, (tx, ty), h, wmax * S, attach=att)
+    if i18n.ACTIVE and any(i18n.has_thai(l) for l in n["lines"]):
+        # Thai: one TEXT per line where the MTEXT lines would be (AutoCAD re-wraps Thai MTEXT at its own word breaks
+        # and ezdxf mis-measures its box; markup of the Thai A95, 07/12/2026)
+        ta = {MA.BOTTOM_LEFT: TA.BOTTOM_LEFT, MA.TOP_RIGHT: TA.TOP_RIGHT}.get(att, TA.TOP_LEFT)
+        nl = len(n["lines"])
+        for k, ln in enumerate(n["lines"]):
+            dy = (nl - 1 - k) * PITCH * S if att == MA.BOTTOM_LEFT else -k * PITCH * S
+            text(sp, ln, (tx, ty + dy), h, "S-TEXT", ta)
+    else:
+        mtext(sp, body, (tx, ty), h, wmax * S, attach=att)
     hbox = (len(n["lines"]) - 1) * PITCH * S + h
     x0, x1 = (tx - wmax * S, tx) if side == "L" else (tx, tx + wmax * S)
     y1 = ty + hbox if side == "T" else ty
@@ -1925,7 +1950,7 @@ def glue(words):
 
 def wrap_s(s, h, width, style="AN"):
     out, cur = [], ""
-    for w in glue(s.split()):
+    for w in glue(i18n.para(s).split()):
         t = (cur + " " + w).strip()
         if cur and text_w(t, h, style) > width:
             out.append(cur)
@@ -1934,7 +1959,7 @@ def wrap_s(s, h, width, style="AN"):
             cur = t
     if cur:
         out.append(cur)
-    return out or [""]
+    return i18n.check_lines(out or [""], h, width, style)
 
 
 # Every table of the standard set has a number and a name, "TABLE n - NAME", numbered in one sequence: the

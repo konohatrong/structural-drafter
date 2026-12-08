@@ -186,6 +186,37 @@ Off by default, so a set that does not set them is unchanged. SRT sets both.
   td_engine` and **before** the star imports of `td_engine` and `steel`. A3 sets never call it and are unchanged
   (verified by DXF diff of every job). The job's plot script passes `paper=acad.PAPER_A1`.
 
+- **Second language** (`drafter.i18n`; engineer 07/12/2026: "create another drawing as Thai version with some
+  specific word can be in english"; first on NSO, Thai edition of A95). Set by the environment, not by the job, so the
+  same build makes either edition: `DRAFTER_LANG=th` draws every label and note paragraph from the dictionaries in
+  TH Sarabun New (style `AN` -> `THS`, `ANB` -> `THSB`, shaped by `thai.cad_thai`; the English-only labels and the
+  dimension values too, `i18n.style_for` / `i18n.dim_style`: one font on the sheet, engineer 08/12/2026), and the
+  build names its files
+  `..._TH` (the standard sets' `build.py`, NSO `nso_sheets.BASE` / `plot.py`). Dictionaries: the toolkit's
+  `drafter/i18n/th.json` (the standard sets' strings) and the project's own file in `DRAFTER_I18N` (NSO
+  `04 Code\drawings\i18n_th.json`); terms in `docs/general/THAI_TERMS.md`. The hooks: `text()` / `mtext()` draw the
+  translation; `fonts.wrap`, `wrap_s` and `gn_notes.wrap_s` translate a paragraph **before** wrapping it, at the
+  spaces the Thai keeps between phrases; `fonts.text_w` measures the translated string in its own font, so every
+  layout check sees the Thai. A Thai string with a character TH Sarabun New lacks (Ω, ρ, Σ, Δ, α, →) is drawn as
+  TEXT runs side by side on one baseline, that run in Arial Narrow (`i18n.fallback` / `mixed_text`), so the plot's
+  font check stays clean. Three things AutoCAD does differently with Thai (engineer's markup of the Thai A95,
+  07/12/2026: "check text alignment, space, gap"):
+  - a BOTTOM-aligned TEXT sits on its font's descender line, and TH Sarabun New's descender is 0.96 of the text
+    height against Arial Narrow's 0.30: a bottom-aligned Thai line rose 1.3 mm into the table or line above, while the
+    item numbers and reference lines (Arial Narrow) stayed. `i18n.place` draws it on its baseline at the English
+    baseline instead; TOP and MIDDLE are cap-height based in both fonts and stay. A Thai title a job draws itself in
+    `THS` with a BOTTOM alignment (NSO view titles, the drawing-list headings) gets the same lift, 0.96 x its height
+    above the point: leave that room above it (NSO 3001: the 5.5 mm heading ran 4.4 mm into the table over it, markup
+    of A97 "refine alignment");
+  - AutoCAD re-wraps Thai MTEXT inside its box at its own word breaks (a leader note one line longer than measured):
+    Thai MTEXT gets width 0 (the lines are wrapped already) and "exactly" line spacing;
+  - Thai has no spaces between words, so a word wider than its column cannot wrap: `i18n.check_lines` prints
+    `!! i18n: '<word>' is n mm in a w mm column` and the translation gets a shorter word or a space.
+  `DRAFTER_LANG=collect` builds the English set and records every string it writes (labels and paragraphs apart) to
+  `DRAFTER_I18N_DUMP`, the list to translate; a Thai build writes the strings it left in English to
+  `DRAFTER_I18N_MISSING`. Off, the output is byte-identical (standard sets and NSO checked by DXF diff, 07/12/2026).
+  Text written past `text()` (an imported block's TEXT, e.g. NSO's TABLE 1 fill) calls `i18n.draw` itself.
+
 Without `LEADER_ORTH` the leader form is chosen per target (the R2 rule): a target on a vertical line, a corner, a dot
 or an area gets one horizontal leader at its height; a target on a horizontal line gets the inclined 45° / 60° leg
 (`_target_kind`, `_rise`, `_snap_tip`).

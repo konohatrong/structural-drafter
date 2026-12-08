@@ -45,9 +45,12 @@ for err in doc.audit().errors:
 OUT, LIB = HERE / "out", HERE / "library"
 OUT.mkdir(exist_ok=True)
 LIB.mkdir(exist_ok=True)
-DXF = OUT / f"{mod.BASE}.dxf"
+from drafter import i18n                           # noqa: E402  a second language (DRAFTER_LANG=th): its own files
+LANG = "_TH" if i18n.ACTIVE else ""
+DXF = OUT / f"{mod.BASE}{LANG}.dxf"
+i18n.finish(doc)                                   # Thai edition: glyphs TH Sarabun lacks, inline
 doc.saveas(DXF)
-mod.index_csv(LIB / f"INDEX_{SET}.csv")
+mod.index_csv(LIB / f"INDEX_{SET}{LANG}.csv")
 print("saved", DXF, "|", len(mod.INDEX), "blocks indexed")
 if td_engine.WARNINGS:
     print(f"!! {len(td_engine.WARNINGS)} layout problem(s) in {SET} - the DXF is saved for inspection, do not plot it")
