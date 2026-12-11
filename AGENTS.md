@@ -55,6 +55,7 @@ Fix the disagreement in the documents, not only in one drawing.
 | Steel stair, guard or handrail: loads, seismic drift, opening size, stringers, landings, connections, drawing content | `docs/steel/stairs/README.md` (router to the AISC DG34 notes); how the details are drawn: `17_STAIR_DETAILING_PRACTICE.md`, steel S4.14 |
 | Fixed steel ladder: limits, cage or fall arrest, ladder sheet content | `docs/steel/stairs/18_LADDER_DETAILING.md`; example `jobs/steel_ladder_typical` |
 | Column base plate, anchor rods, grout, shear lug, anchor rod layout or repair | `docs/steel/base_plates/README.md` (router to the AISC DG1 notes); steel S8.4 – S8.5 |
+| Steel connection checked by CBFEM (IDEA StatiCa Connection): model, mesh, loads from the frame model, acceptance, stiffness, records | `docs/steel/CBFEM_CONNECTION_MODEL.md` (rules CB1 – CB12, checklist) |
 | Continuous steel trusses (roof on an RC frame): marks per span, key sections, elevations, joints, posts, purlins | Steel S2.10, S3.7 – S3.8, S4.10 – S4.12, S7.8; `FLOOR_PLAN_DRAWING_INSTRUCTION.md` FP9.2, FP13.5; example BANWA2 (`jobs/README.md`) |
 | Bill of materials, steel weight, weight per area | Steel S1.6, S3.8 |
 | Tables | Guide §6; `DRAWING_PRODUCTION.md` §2 (register, "TABLE n - NAME") |
