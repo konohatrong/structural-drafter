@@ -419,6 +419,15 @@ Placement of leaders, tags, weld symbols, cutting planes and node dimensions: `A
           radius).
       - `tests/test_tis_sections.py` checks every outline's area against its table, within 2 % (265 sections, most
         within 0.2 %).
+      - **Rolled H section properties** (user, 2026-12-01: "JIS standard h shape steel"). TIS 1227 takes its sizes
+        from JIS G 3192-1990 (foreword p.(3)), so the 80 H sizes of Table 5 are the JIS H shapes of that edition; a
+        size of a later JIS edition that is not in TIS needs its own source. `tis_sections.properties(name)` gives A,
+        Ix, Iy, ix, iy, the elastic moduli Zx, Zy (TIS / JIS "Z" = AISC S), the plastic moduli Zpx, Zpy (AISC Z),
+        J (thin-walled, fillets ignored: on the safe side), Cw = Iy h0² / 4 and h0, in cm, computed from the
+        dimensions and the root radius. The data file also keeps the printed Ix … Zy of Table 5. The test checks
+        every size against the print (within 0.6 %) and the closed forms against the drawn outline. Two printed Zx
+        values are **misprints in TIS 1227** and are kept as printed with an `errata` note: H 300x305x15x15 (440 for
+        1 433) and H 346x174x6x9 (611 for 642). Calculations use `properties()`, never the printed values.
       - The catalogue is a digest of the dimension tables only; the standards stay outside the repository
         (`G:\My Drive\##Textbook\TIS\`).
       - RADII above remains only for sizes outside TIS (office blocks).
