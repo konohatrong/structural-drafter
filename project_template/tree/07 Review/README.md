@@ -9,3 +9,5 @@ Internal review prints and what came back.
   (`{{DRAFTER}}\docs`, AGENTS.md §3). Close the review in the `STATUS.md` log.
 - Check sheets for the engineer (pile check, joint check) are prints too: they go here, their data stays in
   `05 Calculation`.
+- A query list from a reviewer is answered with a query tracker: `YYYYMMDD - <building> package <tag>\` with the
+  drawing pack and the tracker with callouts (`{{DRAFTER}}\docs\general\QUERY_TRACKER_INSTRUCTION.md`).

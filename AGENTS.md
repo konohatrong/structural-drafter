@@ -48,6 +48,7 @@ Fix the disagreement in the documents, not only in one drawing.
 | Place notes and leaders | Guide §0, §1, §3 – §5 (standard angle) or §9.1 (orthogonal), §2.1 terminators |
 | Dimensions | Guide §2.4 – §2.4.1, §9.5; EIT §8, §19.3 |
 | Units in text | Guide §2.4.2 |
+| Answer a reviewer's list of queries: table of how each one is solved, callouts on the sheets, one package per building | `docs/general/QUERY_TRACKER_INSTRUCTION.md` (QT1 – QT9); `drafter/query_tracker.py` |
 | Any symbol (section, callout, level, break, tag, weld …) | `SYMBOLS.md`, then the rule it cites |
 | Bars, ties, laps, bar notation | `RC_DRAWING_RULES_EIT-011006-19.md` §12, §19.4, §19.7; guide §2.1 – §2.3 |
 | RC beam schedule (any project): the form, the spreadsheet notation (`3/3+2`, `2(+1)`, `2-RB9@100`), drawing and checking it | `docs/concrete/BEAM_SCHEDULE_RULES.md`; `drafter/beam_schedule.py`; template `project_template/tree/06 CAD/templates/` |
@@ -129,6 +130,7 @@ The rules come from the user's reviews of real sets. When the user corrects a dr
 | Notes, leaders, terminators, dimensions placement, units, tags, cutting planes, callouts, labels | `docs/general/ANNOTATION_ALIGNMENT_GUIDE.md` |
 | A symbol's form, layer and helper | `docs/general/SYMBOLS.md` |
 | Pipeline, checks, plotting, environment | `docs/general/DRAWING_PRODUCTION.md` |
+| Query tracker with callouts, packages for a reviewer | `docs/general/QUERY_TRACKER_INSTRUCTION.md` |
 | Engine mechanics, functions, options, engine pitfalls | `docs/general/DRAWING_ENGINE.md` |
 | General-notes sheet layout | `docs/general/GENERAL_NOTES_DRAWING_INSTRUCTION.md` |
 | Floor / framing plans: presentation, layers, pens, linetypes, text, tags, coordination | `docs/general/FLOOR_PLAN_DRAWING_INSTRUCTION.md` |
