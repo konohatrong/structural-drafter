@@ -173,7 +173,7 @@ def test_wind_two_areas_fig_27_3_5_statics():
 
 
 def test_carport_w_geometry_levels_and_statics():
-    """RRACKS W version pack Rev A (2026-12-02), W-201 key levels with HM440: top of beam at the ridge +4.121, at the wing
+    """W version pack Rev A (2026-12-02), W-201 key levels with HM440: top of beam at the ridge +4.121, at the wing
     tips +4.095, U/S at the valleys +3.000; symmetric frame: equal post reactions under D and L, sum = the loads"""
     import math
     from portal.frame import carport_w, analyse, GAMMA
@@ -274,7 +274,7 @@ def test_extruded_view_draws_every_member():
 
 
 def test_carport_bays_statics_and_published_moments():
-    """RRACKS Big Building pack Rev D (2026-12-02), six posts: live load = reactions; with the pack's own members the factored
+    """Big Building pack Rev D (2026-12-02), six posts: live load = reactions; with the pack's own members the factored
     moments of S-205 (edge post F 484, beam S10 427 kN.m) are reproduced within 4 %"""
     from portal.frame import carport_bays, analyse
     from portal import design as D

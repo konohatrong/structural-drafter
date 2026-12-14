@@ -19,7 +19,7 @@ Combinations
     service   L, D + L, W (MOI notification B.E. 2567 cl. 8 Table 1 deflection limits)
 
     from portal.frame import carport, gable, analyse
-    res = analyse(carport())            # the RRACKS carport frame (drawing pack Rev A, S-201 / S-203)
+    res = analyse(carport())            # the carport frame (drawing pack Rev A, S-201 / S-203)
 """
 from dataclasses import dataclass, field
 import math
@@ -92,7 +92,7 @@ def carport(column="HW300x300x10x15", beam="HM440x300x11x18", stiffener="H 200x2
             span=15_564.55, ridge=7_762.0, ext=338.71, slope_deg=5.0, us_a=3_034.0, base=30.0, spacing=7_500.0,
             stiff_len=None, sdl=None, bases="fixed", wind=True, province="Chonburi", stiffener_model="links",
             post_b="face", purlins=("purlins C300, S-501", 13_365.0), wind_areas="canopies"):
-    """the RRACKS solar carport frame (drawing pack Rev A, S-201 key levels, S-203 frame elevation):
+    """the solar carport frame (drawing pack Rev A, S-201 key levels, S-203 frame elevation):
     post A under the valley, post B at the right edge, one beam down-up-down at slope_deg on a single work line
     through the main beam centre. us_a = underside of the main beam at post A (mm above finished ground), base =
     underside of the base plate (30 grout on the footing top at +-0.000).
@@ -195,10 +195,10 @@ def carport(column="HW300x300x10x15", beam="HM440x300x11x18", stiffener="H 200x2
         from portal import wind as W
         assumed.append(f"wind {W.exposure_factor()[1]}, flat site (Kzt 1.0), rigid (G 0.85): site data TBC")
     return FrameModel(
-        title="RRACKS solar carport frame (drawing pack Rev A)",
+        title="solar carport frame (drawing pack Rev A)",
         nodes=nodes, members=members, sections=secs,
         supports={"A0": bases, "B0": bases}, spacing=spacing, sdl=sdl,
-        source="RRACKS solar carport drawing pack Rev A (30-11-2026), S-201 / S-203 geometry; engineer's markup of "
+        source="solar carport drawing pack Rev A (30-11-2026), S-201 / S-203 geometry; engineer's markup of "
                "proposal A1 (01/12/2026)",
         assumed=assumed,
         marks={"A": "post A (valley)", "B": "post B", "R": "ridge", "TL": "cantilever tip"},
@@ -211,7 +211,7 @@ def carport(column="HW300x300x10x15", beam="HM440x300x11x18", stiffener="H 200x2
         wind=w, ties=ties, extra_links=extra_links)
 
 
-W_SDL = {                              # RRACKS W version pack Rev A (02-12-2026) W-501 take-off, kg
+W_SDL = {                              # W version pack Rev A (02-12-2026) W-501 take-off, kg
     "purlins C250x75x20x2.5, W-501": 11_761.0,
     "M-rails, W-501": 3_901.0,
     "walkways + seats, W-501": 1_457.0 + 623.0 + 190.0,
@@ -221,7 +221,7 @@ W_SDL = {                              # RRACKS W version pack Rev A (02-12-2026
 def carport_w(column="H 300x300x10x15", beam="H 440x300x11x18", stiffener="H 200x200x8x12", *, wing=7_463.49,
               span=15_524.70, slope_deg=5.0, us_valley=3_000.0, base=30.0, spacing=7_500.0, stiff_len=1_500.0,
               bases="fixed", wind=True, province="Chonburi", sdl=None, run_length=45_400.0, purlins=None):
-    """the RRACKS solar carport W version (drawing pack W Rev A, 02-12-2026, W-201 / W-203): edge - valley A - ridge -
+    """the solar carport W version (drawing pack W Rev A, 02-12-2026, W-201 / W-203): edge - valley A - ridge -
     valley B - edge at slope_deg on one work line through the main beam centre; posts under both valleys, a wing
     cantilever beyond each post, the ridge in the middle of A - B. us_valley = underside of the main beam at the
     valleys (W-201: +3.000, held for any beam depth), base = underside of the base plate (30 grout).
@@ -294,9 +294,9 @@ def carport_w(column="H 300x300x10x15", beam="H 440x300x11x18", stiffener="H 200
                       f"gamma 90 Fig. 27.3-7"}
     mid = "valley A - ridge - valley B (pitched, Fig. 27.3-5)"
     return FrameModel(
-        title="RRACKS solar carport W version frame (drawing pack W Rev A)",
+        title="solar carport W version frame (drawing pack W Rev A)",
         nodes=nodes, members=members, sections=secs, supports={"A0": bases, "B0": bases}, spacing=spacing, sdl=sdl,
-        source="RRACKS solar carport W version drawing pack Rev A (02-12-2026), W-201 / W-203 geometry",
+        source="solar carport W version drawing pack Rev A (02-12-2026), W-201 / W-203 geometry",
         assumed=["walkway, gutter and purlin masses spread over the canopy (W-501)",
                  "wind exposure C, flat site (Kzt 1.0), rigid (G 0.85): site data TBC"],
         marks={"A": "post A (valley A)", "B": "post B (valley B)", "R": "ridge", "TL": "wing tip", "TR": "wing tip"},
@@ -310,7 +310,7 @@ def carport_bays(posts, ridges, column, column_edge, beam, beam_end=None, stiffe
                  sdl, us=3_034.0, base=55.0, slope_deg=5.0, spacing=7_500.0, edge_base="fixed", edge_stiffener="face", end_bays=(), wind=True,
                  province="Chonburi", title="multi-bay carport frame", source=""):
     """a multi-bay carport frame: posts under the low edges and the valleys, a ridge in every bay, one slope
-    (RRACKS Big Building pack Rev D, 02-12-2026: six posts A - F, spans 16.3 / 16.4 / 21.2 m).
+    (Big Building pack Rev D, 02-12-2026: six posts A - F, spans 16.3 / 16.4 / 21.2 m).
     posts {name: x}, ridges [x] one per bay; column_edge for the first and last post; beam_end for the bays listed in
     end_bays (index, 0 = first). us = underside of the beam at the posts; base = underside of the post (top of base plate).
     stiffener: the second H bolted under the beam: both sides of the inner posts; at the edge posts the post runs up to the
