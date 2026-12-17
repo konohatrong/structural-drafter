@@ -232,11 +232,10 @@ Placement of leaders, tags, weld symbols, cutting planes and node dimensions: `A
    - Drawn at true size, but at least 1.0 mm plotted.
    - A weld round a tube or along a plate edge seen face-on is a band plus its profile at the silhouettes.
    - On a branch the profiles use the heel and toe legs and the band uses the side leg (`branch_zones`).
-8. **Cutting planes** (`cutmark`)
-   - Heavy end strokes outside the object.
-   - Arrows look left or down (DSC p.94 #10).
-   - Label "n/sheet". The section keeps its orientation.
-   - On a busy view, use only the ends.
+8. **Cutting planes** (`section_mark`; annotation guide §9.4, user rule 2026-12-17)
+   - A split bubble at each end, outside the object: section number over drawing number, filled point to the viewing side.
+   - Sections look left or down (DSC p.94 #10) and keep their orientation.
+   - No chain across the view. Sets drawn before the rule keep the end strokes (`cutmark`) until they are revised.
 9. **Plate outlines**: no self-crossing (hull polygons). Check any gusset that is built from points.
 10. **Detail callouts** (`detail_callout`, annotation guide §9.7)
     - A dashed circle on layer S-CALL (HIDDENX2, 0.25 mm) round the part enlarged elsewhere.
@@ -796,7 +795,7 @@ The build enforces a clean layout (exit code 1 on any `!!`). Before sending a se
 | Weld zones and legs | `calc_truss.dihedral`, `branch_weld`, `weld_leg`, `leg_std`, `j24_min` |
 | Splice, knife plate, support, bolt length | `flange_splice`, `loose_diagonal`, `support`, `bolt_length`, `l_end_req` |
 | Marks | `srt_engine._web_marks`, `CHORD_MARK`, `CHORD_LEN` |
-| Symbols and graphics | `drafter/steel.py`: `weld`, `weld_region` / `weld_band` / `weld_bead`, `cutmark`, `chs_break`, `break_point`, `chs_section`, `hole`, `slot`, `bolt_side`, `cut_steel`, `hex_side` / `hex_end`, `washer_side`, `bolt_shank` (S4.17), `place_tag` / `tag`, `detail_callout`, `wp_mark`; `srt_engine`: `chord`, `branch`, `weld_branch` / `branch_zones` |
+| Symbols and graphics | `drafter/steel.py`: `weld`, `weld_region` / `weld_band` / `weld_bead`, `section_mark` (older sets `cutmark`), `split_bubble`, `chs_break`, `break_point`, `chs_section`, `hole`, `slot`, `bolt_side`, `cut_steel`, `hex_side` / `hex_end`, `washer_side`, `bolt_shank` (S4.17), `place_tag` / `tag`, `detail_callout`, `wp_mark`; `srt_engine`: `chord`, `branch`, `weld_branch` / `branch_zones` |
 | Fly braces | `calc_truss.fly_brace`, `FB_*` constants, `ANGLES`; `srt_sheets._fb`, `angle_strip`, `hide_under`, `cross_section`, `fb_lug`, `fb_purlin` |
 | Leader engine | `td_engine.LEADER_ORTH`, `ORTH_RISE`, `ORTH_LEG_MIN`, `BOLT_RING_K`, `WRAP_UNITS` (`drafter.fonts.wrap(keep_units=True)`) |
 | Views and tables | `srt_sheets`: `node_detail` (set-out, symbols), `branch_weld_detail`, `camber_diagram`, `bearing_elev`, `anchor_rod`, `base_plans`, `loose_conn` (`behind`), tables 1-6 |

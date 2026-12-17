@@ -429,8 +429,10 @@ Rules [STD §2.4]:
 - Add a leader to a split bubble (no triangles): upper = detail ID, lower = sheet where it is drawn.
 
 **Office forms (they govern for new sets):**
-- On a busy view, the cutting plane is drawn as **end strokes only**, outside the object, with arrows looking left or
-  down and the label "n/sheet" (`cutmark`; `ANNOTATION_ALIGNMENT_GUIDE.md` §9.4).
+- The cutting plane carries the **split bubble with the filled point at both ends**, outside the object, without the chain
+  across the view (user rule, 2026-12-17; `steel.section_mark`; `ANNOTATION_ALIGNMENT_GUIDE.md` §9.4). The lower half
+  always holds the drawing number, also on the same sheet. The end strokes with arrows and "n/sheet" (`cutmark`) stay on
+  older sets only.
 - The detail callout is a **dashed circle** (`S-CALL`) with an ordinary leader landing on its edge, to the note
   "DETAIL n/sheet - WHAT" (guide §9.7). The chain circle with a split bubble above is the EIT alternative.
 - All forms are in `SYMBOLS.md` §1.

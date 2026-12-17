@@ -316,8 +316,41 @@ if not doc.layers.has_entry("S-CUTL"):
     LAYER_LW["S-CUTL"] = PEN[6][0]
 
 
+SEC_R = 4.6                        # split bubble of a section mark: as in the view title (mm on paper)
+
+
+def split_bubble(sp, c, top, bottom, S, r=SEC_R):
+    """circle parted by a line at c: number above, drawing number below"""
+    k = r * S
+    sp.add_circle(c, k, dxfattribs=A("S-SYMB"))
+    line(sp, (c[0] - k, c[1]), (c[0] + k, c[1]), "S-SYMB")
+    text(sp, top, (c[0], c[1] + 0.456 * k), 2.8 * S, "S-TEXT", TA.MIDDLE_CENTER, style="ANB")
+    text(sp, bottom, (c[0], c[1] - 0.348 * k), 1.9 * S, "S-TEXT", TA.MIDDLE_CENTER)      # high in its half: the corners of
+    #                                                                                      "S2-13" stay inside the circle
+
+
+def section_mark(sp, p1, p2, look, label, ref, S, stroke=3.0):
+    """cutting plane p1 - p2 with the office section mark (guide 9.4, user rule 2026-12-17): at each end, outside the plane end,
+    a split bubble (section number over drawing number), a filled point in the viewing direction 'look' and a heavy
+    stroke on the plane toward the object. p1 and p2 lie outside the object. Returns the two bubble centres."""
+    Lc, n = math.hypot(p2[0] - p1[0], p2[1] - p1[1]), math.hypot(*look)
+    ux, uy = (p2[0] - p1[0]) / Lc, (p2[1] - p1[1]) / Lc
+    if abs(ux * look[0] + uy * look[1]) > 0.02 * n:
+        raise ValueError("section_mark(): 'look' must be square to the cutting plane")
+    k, a0, out = SEC_R * S, math.atan2(look[1], look[0]), []
+    for (px, py), sg in ((p1, 1), (p2, -1)):
+        c = (px - sg * ux * k, py - sg * uy * k)
+        arc = [(c[0] + k * math.cos(a0 + math.radians(t)), c[1] + k * math.sin(a0 + math.radians(t))) for t in range(-45, 46, 5)]
+        hatch(sp, arc + [(c[0] + k * math.sqrt(2) * math.cos(a0), c[1] + k * math.sqrt(2) * math.sin(a0))], "SOLID", 1,
+              layer="S-SYMB")
+        split_bubble(sp, c, label, ref, S)
+        line(sp, (px, py), (px + sg * ux * stroke * S, py + sg * uy * stroke * S), "S-STL")
+        out.append(c)
+    return out
+
+
 def cutmark(sp, p1, p2, look, label, S, ref=None, ends_only=True, lab="end"):
-    """cutting plane (EIT: chain 0.25, heavy end strokes): arrows toward the viewing direction 'look' (unit vector;
+    """older section mark, for sets drawn before 2026-12-17; new sets use section_mark(). Cutting plane (EIT: chain 0.25, heavy end strokes): arrows toward the viewing direction 'look' (unit vector;
     sections look left or down, DSC p.94 #10), the section letter at each end, the sheet below it. ends_only:
     the chain is left out across the drawing (only the end strokes and arrows outside the object)"""
     (x1, y1), (x2, y2) = p1, p2

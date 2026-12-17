@@ -429,7 +429,7 @@ cross-section to a stair detail set.
   - walking line: start circle Ø1.6 mm, 2.5 mm arrowhead at the top, `UP` in 2.8 bold;
   - riser numbers 2.0 mm, just right of each nosing line, near the far edge;
   - no reinforcement in plan unless the bar direction changes (types D/E).
-- **Cutting planes:** chain line through the stair, 5 mm heavy end strokes, 5 mm arrows pointing the **viewing** direction, letter 2.8 bold beyond each end.
+- **Cutting planes:** chain line through the stair, the split-bubble section mark at each end with its point in the **viewing** direction (guide §9.4, user rule 2026-12-17; sets drawn before it keep the 5 mm end strokes, arrows and letters).
   - Section A-A is cut along the flight, viewed from the side.
   - Section B-B is cut across mid-tread, looking **up** the flight.
 

@@ -199,7 +199,7 @@ The full catalogue, with layers and helpers, is `SYMBOLS.md`. The symbols below 
 | **Level mark** | Open datum triangle, apex on the line (w 2.4, h 2.0), with value and description 2.0 mm above the line (e.g. `+0.600  TOP OF WALL`), **outside** the section, on the boundary side |
 | **Break line** | Straight line with a single Z (EIT Table 2.3) |
 | **Section / detail bubble** | Ø9.2 split circle: ID 2.8 bold above, sheet 2.0 below; filled triangles for sections |
-| **Cutting plane** (any structure, §9.4) | Heavy end strokes outside the object, arrows to the viewing side, label `n/sheet` |
+| **Cutting plane** (any structure, §9.4) | Split bubble Ø9.2 at each end (section number over drawing number), filled point to the viewing side, short heavy stroke on the plane, outside the object |
 | **Member tag** (any framed structure, §9.2) | Mark in a circle (Ø ≥ 4.8, fitted to the text), beside its member |
 | **Weld symbol** (steel, and welded inserts in any structure, §9.3) | AWS A2.4 reference line + arrow; symbols on `S-ANNO`, text 2.0 |
 | **Detail callout** (any structure, §9.7) | Dashed circle (`S-CALL`, 0.25) round the enlarged part; a leader landing on its edge; note "DETAIL n/sheet - WHAT" |
@@ -535,14 +535,24 @@ What the symbol says is set by `STEEL_DETAILING_INSTRUCTION.md` §S5. Placement 
    - Both write the size or groove depth as (E), left of the symbol. Draw groove welds only with these values; a local
      copy of the symbol in a job is not used.
 
-### 9.4 Cutting planes (`drafter.steel.cutmark`)
+### 9.4 Cutting planes (`drafter.steel.section_mark`)
 
 Every section of any structure type has its cutting plane on the parent view: a wall section on the plan, a beam
 section on the frame elevation, a truss section on the truss elevation.
 
-- **End strokes only** (`ends_only=True`): heavy strokes **outside** the object, with arrows of 4.5 × S to the
-  viewing side. Sections look left or down. The chain across the view is left out, so it never cuts notes or members.
-- **Label placement**:
+- **The section mark is a split bubble** (user rule, 2026-12-17, KHP S2-13 A5: "can we make proper section mark symbol?
+  make it in a circle symbol with line separate section no. and drawing no.?"): at **each end** of the plane a circle
+  Ø9.2 parted by a horizontal line, the **section number above, the drawing number below** (the sheet where the section is
+  drawn), a **filled point** on the viewing side and a heavy 3 mm stroke on the plane toward the object. It is the same
+  bubble as in the view title, so the reader finds the section by its shape. The text stays upright whatever the direction.
+  - The mark stands **outside** the object. The chain across the view is left out, so it never cuts notes or members.
+    Sections look left or down.
+  - It takes about 12 mm beyond the plane end. The dimension tiers go **outside** the bubbles, and their extension lines
+    start beyond them.
+  - Every number and sheet stays clear of the circle: check it in the Thai edition too, where the figures are wider.
+  - Example: KHP S2-12, S2-13 view 3 (A6).
+- **The older form** (`cutmark`: end strokes, open arrows and the text "n/sheet") stays only on sets drawn before this rule,
+  until they are revised. Never mix the two on one set. Its label placement:
   - `lab="end"`: "n/sheet" beyond the end of the plane. This is the default; use it when the area beyond the ends is
     free.
   - `lab="side"`: the number above the arrow and the sheet below it, beyond the arrow tip. Use it when the ends are
@@ -552,6 +562,10 @@ section on the frame elevation, a truss section on the truss elevation.
   the section B letters sat on the arrowheads): the number and the sheet of a cutting plane, a detail callout or a
   tag are clear of their own strokes and arrows and of every other line. Place the ends where the labels have free
   space: on a plan of steps, mid-tread (between two riser lines), never on a line.
+- **No grid words on a joint detail** (user rule, 2026-12-17, KHP S2-13 A5: "no need to show grid marks, if need to show for
+  prevent misunderstanding use grid bubble instead"): a typical detail that serves many grids carries no "GRIDS 1 - 9" or
+  "LINE A" text. Where the place matters (a column turned at certain grids), the centre lines end in **grid bubbles**, one
+  per grid, touching in a row. KHP S2-13 view 4: A, and 2 and 3.
 - Put the ends past the farthest part of the object (a vertical cut through a bearing ends above the break of the
   vertical and below the RC break), never on a member.
 - The section's view title names its parent, e.g. "SECTION 2 (ON 4/5002)".

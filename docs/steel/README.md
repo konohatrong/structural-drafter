@@ -20,7 +20,7 @@ and bolt is given, and the calculation is the single source of all of them.
 | **Welds** | **Every weld has an AWS A2.4 symbol** (size, length, all-round, field flag, NDT, tail reference). Leaders never repeat weld information. A weld key is on the general-notes sheet | S5 – S6; guide §9.3 |
 | **Bolts** | Grade, diameter and length from the grip; holes, washers, tightening in a field bolt table; leaders aim at the bolt centre with a ring of 1.25 × the hole | S8; guide §2.1 |
 | **Leaders** | **Orthogonal style**: straight or an L with a real second leg (≥ 3 mm), never crossing (`LEADER_ORTH`). Arrows on plate edges | guide §9.1 |
-| **References** | Cutting planes with end strokes only, looking left or down; dashed detail callouts with "DETAIL n/sheet - WHAT" (on a dense 1:50 elevation: dashed circle + split bubble n / sheet); members with a clear band named on themselves | guide §9.4, §9.7, §9.8; S4.10 |
+| **References** | Cutting planes with a split bubble at each end (section number over drawing number, filled point to the viewing side), looking left or down; dashed detail callouts with "DETAIL n/sheet - WHAT" (on a dense 1:50 elevation: dashed circle + split bubble n / sheet); members with a clear band named on themselves | guide §9.4, §9.7, §9.8; S4.10 |
 | **Bills and tables** | Member schedule, plates and fittings, field bolts, node geometry and weld legs, connections, fly bracing; **every section followed by its weight per length**; the bill covers **all** the structural steel, reconciled with the model, with the weight per plan area; **one weight figure used everywhere** | S1.6, S3, S3.8 |
 | **Levels** | Level marks with the line grey in the grid linetype (chord levels at the supports, post start on key sections) | S4.12; `SYMBOLS.md` |
 | **Erection** | Stability, lifting weight, sequence, matchmarks, anchor rods and levelling, which end is fixed first | S9 |
@@ -63,7 +63,7 @@ project data and options are set; it adds the steel layers to the document:
 - members and plates: `chs_section`, `chs_break`, `break_point`, `plate`;
 - bolts: `hole`, `slot`, `bolt_side`;
 - welds: `weld` (symbol), `weld_region`, `weld_bead`, `weld_band`;
-- references: `cutmark`, `detail_callout`, `wp_mark`, `tag`, `place_tag`.
+- references: `section_mark` (older sets `cutmark`), `split_bubble`, `detail_callout`, `wp_mark`, `tag`, `place_tag`.
 
 In the example job's `jobs/steel_roof_truss/srt_engine.py` (tied to the truss design geometry): `chord`, `branch`,
 `branch_zones`, `weld_branch`, and the marks `_web_marks`, `mark_of`, `marks_at`.

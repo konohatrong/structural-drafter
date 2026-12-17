@@ -181,9 +181,8 @@ Details must be clear, complete, and consistent with the plans (Ch. 5).
 - An alternative section is given for footings **not** tied by a ground beam.
 
 **Office additions (user corrections of 09/10/2026 on BANWA2 S-303, pile caps):**
-- **Every cap section has a numbered cutting plane on its cap plan** ("add clear section symbol on plan"): heavy end
-  strokes outside the cap, viewing arrows, the section number clear of the arrow tip (check the whole numeral, not
-  only its baseline). A cut through an off-centre pile row shows an offset trace through the pile row and the pier,
+- **Every cap section has a numbered cutting plane on its cap plan** ("add clear section symbol on plan"): the split
+  bubble section mark at both ends, outside the cap (guide §9.4, 2026-12-17). A cut through an off-centre pile row shows an offset trace through the pile row and the pier,
   or the uncut pier is drawn as projected, never silently as cut.
 - **The section shows the exact number of cut bars** of the set seen end-on, as scheduled ("correct amount of rebar
   show at section refer to plan and direction of section"): the bars along the cut are one representative bar with
