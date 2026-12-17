@@ -83,7 +83,7 @@ Every calc output, review print, report and issue names its **basis**: the model
 | S3 Model | Build or change the model by script; save as a new `rNN` first; read back and compare; log | `03 FEA` | Model reviewed before analysis |
 | S4 Analyse and design | Analyse; export results to `results\rNN`; run the calcs; check sheets for the engineer | `03 FEA\results`, `05`, `07` | **Design accepted**; failing checks decided |
 | S5 Draw | Build the set from the calcs and the project data; look at every sheet; review print | `06 CAD\out`, `07 Review` | Markup returned |
-| S6 Review loop | Fix every markup comment; general comments become toolkit rules (AGENTS.md §3); next internal revision | `04 Code`, toolkit `docs\` | **Drawings accepted** |
+| S6 Review loop | Fix every markup comment; a query list from outside is answered with a query tracker (`QUERY_TRACKER_INSTRUCTION.md`); general comments become toolkit rules (AGENTS.md §3); next internal revision | `04 Code`, toolkit `docs\` | **Drawings accepted** |
 | S7 Report | Calculation note from the design basis and the calc outputs; figures by model revision | `08 Report` | Report accepted |
 | S8 Issue | Copy the PDFs (and CAD if required) to a new `09 Publish` folder; transmittal; register | `09 Publish` | **Issue approved** |
 | S9 Changes | A changed input or comment after issue: back to S1 – S5 as needed; a new issue revision | all | as above |

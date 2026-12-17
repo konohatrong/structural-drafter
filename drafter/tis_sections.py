@@ -5,7 +5,10 @@ only) and TIS 1228-2561 (cold-formed, Annex A recommended sizes), with each sect
 structural steel section not just rectangular"; steel S4.15).
 
 Data: drafter/data/tis_steel_sections.json - dimensions, radii, area and mass per section with the table and page it
-comes from (a digest of the dimension tables; the standards themselves stay outside the repository).
+comes from (a digest of the dimension tables; the standards themselves stay outside the repository). The rolled H
+entries also carry the printed Ix, Iy, ix, iy, Zx, Zy of Table 5 (user, 2026-12-01: "JIS standard h shape steel";
+TIS 1227 takes its sizes from JIS G 3192-1990, foreword p.(3)); properties(name) computes them, with the plastic
+moduli, J and Cw, from the dimensions.
 
 Names (as written on drawings):
     H 150x150x7x10        rolled H (H x B x t1 x t2), root radius r              TIS 1227 Table 5
@@ -18,8 +21,9 @@ Names (as written on drawings):
 Cold-formed bends: the inner radius is not tabulated; RI_T x t (default 1.0 t) reproduces the tabulated areas
 (tests/test_tis_sections.py checks every section's outline area against its table).
 
-    from drafter.tis_sections import section, outline
+    from drafter.tis_sections import section, outline, properties
     outline("H 150x150x7x10")      # closed loops (mm), origin at the centroid of the bounding box
+    properties("H 150x150x7x10")   # Ix_cm4 1 641 (table 1 640), Zx_cm3 219, Zpx_cm3 246 ... (rolled H only)
 """
 import json
 import math
@@ -184,6 +188,47 @@ def outline(name):
     if k == "L":
         return _l(*d, s["r1"], s["r2"])
     return _cf(k, d[:-1], d[-1])
+
+
+def _spandrel(r):
+    """root fillet (square r x r less a quarter circle): area, centroid distance from the two faces it fills,
+    second moment about its own centroid (same about both axes)"""
+    a_q, y_q = math.pi * r * r / 4, 4 * r / (3 * math.pi)            # quarter circle centred at the far corner
+    a = r * r - a_q
+    c = (r ** 3 / 2 - a_q * (r - y_q)) / a                            # from the faces (web face / flange face)
+    i_face = r ** 4 / 3 - (math.pi * r ** 4 / 16 - a_q * y_q ** 2 + a_q * (r - y_q) ** 2)
+    return a, c, i_face - a * c * c
+
+
+def properties(name):
+    """section properties of a rolled H (TIS 1227 Table 5, the size list of JIS G 3192-1990) from its dimensions and
+    root radius, the way the standard's table is computed. Units cm; keys:
+        area_cm2, mass_kg_m (the table's, the same as the bill), Ix_cm4, Iy_cm4, ix_cm, iy_cm,
+        Zx_cm3, Zy_cm3   elastic section modulus (TIS / JIS "Z"; AISC calls it S),
+        Zpx_cm3, Zpy_cm3 plastic section modulus (AISC Z), fillets included,
+        J_cm4            St Venant torsion, thin-walled (2 B t2^3 + (H - 2 t2) t1^3) / 3, fillets ignored (below
+                         the exact value, so on the safe side for lateral-torsional buckling),
+        Cw_cm6           warping constant Iy h0^2 / 4, h0 = H - t2 (AISC DG9, doubly symmetric I),
+        h0_cm            distance between flange centroids.
+    The elastic values agree with the printed table within 0.5 % for all 80 sizes, except two misprints of Zx in
+    TIS 1227 (entry "errata"); tests/test_tis_sections.py checks each one."""
+    s = section(name)
+    if s["kind"] != "H":
+        raise NotImplementedError(f"{name}: properties() covers the rolled H sections only")
+    h, b, t1, t2 = s["dims"]
+    af, c, i0 = _spandrel(s["r"])
+    hw = h / 2 - t2                                                   # web face of the flange from the x axis
+    a = 2 * b * t2 + (h - 2 * t2) * t1 + 4 * af
+    ix = b * h ** 3 / 12 - (b - t1) * (h - 2 * t2) ** 3 / 12 + 4 * (i0 + af * (hw - c) ** 2)
+    iy = t2 * b ** 3 / 6 + (h - 2 * t2) * t1 ** 3 / 12 + 4 * (i0 + af * (t1 / 2 + c) ** 2)
+    zpx = 2 * (b * t2 * (h - t2) / 2 + t1 * hw * hw / 2 + 2 * af * (hw - c))
+    zpy = 2 * (t2 * b * b / 4 + (h - 2 * t2) * t1 * t1 / 8 + 2 * af * (t1 / 2 + c))
+    h0 = h - t2
+    return {"area_cm2": a / 1e2, "mass_kg_m": s["mass_kg_m"], "Ix_cm4": ix / 1e4, "Iy_cm4": iy / 1e4,
+            "ix_cm": math.sqrt(ix / a) / 10, "iy_cm": math.sqrt(iy / a) / 10,
+            "Zx_cm3": ix / (h / 2) / 1e3, "Zy_cm3": iy / (b / 2) / 1e3, "Zpx_cm3": zpx / 1e3, "Zpy_cm3": zpy / 1e3,
+            "J_cm4": (2 * b * t2 ** 3 + (h - 2 * t2) * t1 ** 3) / 3 / 1e4, "Cw_cm6": iy * h0 * h0 / 4 / 1e6,
+            "h0_cm": h0 / 10}
 
 
 def area(loops):
