@@ -195,6 +195,14 @@ Files 10109-57 and 10112-53 are scans without a text layer: not read.
 | DPT standard; TIS | มยผ.; มอก. |
 | beam schedule rows STIRRUP / SIDE | ลูกตั้ง / ข้าง (short, to fit the label cell; TOP / BOT stay English) |
 | status FOR REVIEW | เพื่อตรวจสอบ |
+| steel trusses (KHP, 16/12/2026; EIT 013002-22 writes these in English): chord, top / bottom | คอร์ด, คอร์ดบน / คอร์ดล่าง |
+| web (diagonal) / upright of a truss | ท่อนทแยง / ท่อนตั้ง (เอว stays the web of a beam or purlin) |
+| cross truss; step post (roof step) | โครงถักขวาง; เสาตั้งต่างระดับ |
+| sag rod; bracing rod; nut | เหล็กยึดแป; เหล็กเส้นแกงแนง; แป้นเกลียว |
+| pinned / rigid (member end) | ยึดหมุน / ยึดแน่น |
+| moment frame (a view title or a steel frame) | โครงข้อแข็ง (the DPT seismic system names stay โครงต้านแรงดัด ...) |
+| T.O.S. / U/S; T.O. column, pedestal, footing | หลังเหล็ก / ใต้เหล็ก; ระดับหัวเสา, ระดับหัวตอม่อ, ระดับหลังฐาน |
+| match line; n panels @ s | แนวต่อแบบ; n ช่อง @ s |
 
 ## T10. Decisions (engineer, 07/12/2026)
 

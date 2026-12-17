@@ -82,6 +82,9 @@ frame - roof plans, key sections, typical elevations, welded joints, posts throu
 - A member with a clear band (a purlin) is named on itself, with no leader.
 - Pipe break: one arc and a lens.
 - Concrete is hatched AR-CONC and grout AR-SAND.
+- Connection details: cut steel hatched 45°, touching plates opposite ways, with a legend; nuts, bolt heads and washers
+  drawn as real parts, never as rectangles (S4.17, `cut_steel`, `hex_side`, `washer_side`, `bolt_shank`).
+- Truss on a column top: double-plate joint, no packer, rods cast in before the plate (S7.9).
 - Welds are 45° hatch only, with the boundary on Defpoints, drawn as seen: bands plus profiles.
 
 ## Office rules from BANWA2 (user, 2026-10-06 / 07)

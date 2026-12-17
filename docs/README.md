@@ -64,7 +64,7 @@ form, the **fabricator** makes pieces in a shop.
 | Single source of data | Member catalogue / design calc; rules in tables | The design calc (`calc_*.py`): every size, length, weld, bolt |
 | Scale | Plans to scale; **typical details N.T.S.** (dummy 1:25) with shortened lengths | **Everything to scale** (1:50 elevation … 1:5 connections, 1:1 weld zones) |
 | Heaviest line | **The bars** (main 0.50) | **The steel outline**; walls and hidden parts fine grey dashed |
-| The material in section | RC section **not hatched** (bars are the subject); non-subject elements hatched grey | Hollow section a **solid-filled ring**; never cross-hatched |
+| The material in section | RC section **not hatched** (bars are the subject); non-subject elements hatched grey | Actual profile in outline (steel S4.15); in **connection details the cut steel is hatched 45°**, touching parts opposite ways (S4.17) |
 | Concrete that is not the subject | Hatched grey ANSI31 (focus rule) | Hatched `AR-CONC`, grout `AR-SAND` |
 | Identification | Member marks (C, B, S …), bar marks in Ø4 bubbles, numbered callouts | Erection + **generated piece marks**, tags in circles beside members, plate marks p1 … |
 | Connection information | Laps, anchorages, hooks: dimensions or rules ("≥ ld") and tables | **Weld symbols** (AWS A2.4) and bolt tables; joint geometry dimensioned from the chord face |

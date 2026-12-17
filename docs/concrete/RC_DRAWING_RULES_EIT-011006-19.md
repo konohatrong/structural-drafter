@@ -439,6 +439,10 @@ Plan required. One plan is enough unless bars change with height.
   - Each stirrup corner is an arc concentric with its corner bar, radius = bar radius + half the stirrup diameter, so the corner bars sit inside the bends and touch the stirrup.
   - Both 135° hooks turn around the **same** corner bar and run into the core at 45°, one on each side of the bar.
   - Hooks never cut across a corner away from the bar.
+  - **The two hooks cross, they do not merge** (user, 2026-12-17, KHP column top S2-12 A4: "ties could not merge like this
+    they bend cross each others"): where a tie is drawn in true width, it is one bar whose two ends bend round the same
+    corner bar, one lying **over** the other. The upper end keeps its full outline and covers the lower one; the two are
+    never joined into one shape. Example: KHP `khp_joints.tie_plan`.
   - Helper: `stirrup()` in `jobs/general_notes/build_gn.py`.
 - **Crossties wrap their bars too:**
   - The 135° and the 90° hook are each an arc concentric with the bar they engage, and the body runs tangent past the bars. A crosstie is never drawn from bar centre to bar centre.

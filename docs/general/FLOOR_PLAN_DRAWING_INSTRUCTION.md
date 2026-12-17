@@ -292,6 +292,13 @@ The office style **`a-100-a`** (plans at 1:100); `a-50-a` … for other scales b
 - Letters on the short direction (A, A', B, C, D), numbers on the long direction (1 – 15). Sub-grids `A'` or `1.1`
   per EIT §7, one style per project.
 - Grid lines run **past the outermost structure** by at least one bubble, to the bubbles.
+- **Grid lines run through the whole building on every plan**, across the columns, not only from the bubble to the first
+  column (user, 2026-12-17, KHP markups of A19 and A20: "grid line need to be extent inside building area every plan").
+- **A purlin plan stands next to the roof framing plan** in the set, not at its end, with the AR roof plan in light grey and the
+  trusses under the purlins as grey hidden lines (user, 2026-12-17, KHP: "need to be next to truss roof plan not last page",
+  "overlay with AR also", "if this a truss plan overlay show as hidden line grey").
+- **A girder mark is followed by its top of beam level**: "SB1 (+4.700)", with "(+4.700) TOP OF BEAM LEVEL" in the legend (user,
+  2026-12-17, KHP: "add top of beam level after mark").
 - **Bubbles** at the top and the left of every plan [OFFICE]; also at the bottom and right when the plan is wider
   than the reader can follow from one side [REC]. Same bubble size and position on every plan of the set (FP1.2).
 - **Close grids**: bubbles of grids closer than one bubble diameter + 1 mm (SSK 8 and 9 at 0.50 m) are **staggered**
@@ -332,6 +339,10 @@ above is continuous; what lies below the slab is hidden.
   footprints, respect openings, never hatch a beam strip or a whole slab or tank area. The wall outline keeps its own
   pen and linetype and stays stronger than the hatch; if the plotted strip looks solid, change the hatch spacing or
   pen, never the outline.
+- **An H column in plan is its true rolled profile** (flanges, web, root radii from the TIS table), outline only, on the
+  thin steel pen `S-WF-THIN` at 1:100: with the 0.35 pen the outline fills in and reads as a plain I (user, 2026-12-16,
+  KHP S2-09: "use column symbol as office standard, steel section need actual profile"). Concrete columns that stop
+  under the level beside it keep the X. Nothing is drawn over a column symbol (joint triangles had hidden the profile).
 - **Steel columns and posts are drawn as their actual section** (user, 2026-10-06: "show as actual section for steel
   post"): the projected outline at true size (SHS 200 x 200: a 200 mm square), no wall thickness; where a member above
   covers part of it, that part is left out. Worked example: BANWA2 S-103 / S-104, posts on the column tops.
@@ -831,6 +842,17 @@ beyond grid 15 with no support shown).
 ### FP13.3 Ground floor plan [RC §14.3]
 The ground floor slab on beams (its beams are the ground beams): beam marks, slab tags, slab-on-grade panels (`GS`)
 and fill concrete (office hatch, legend); steps to entrances and porches; link-way slabs and their boundary.
+- **The slab on ground is hatched** (user, 2026-12-17, KHP S3-01 A1: "fill hatch area showing these are GS"): light
+  grey 45 degree lines, 3.5 mm plotted, lighter than the AR grey, behind everything and clear of every text, with a
+  legend entry. No hatch boundary (it would box the texts). The floor on beams stays plain.
+- **No isolation joint outside the building** (user, same markup: "do we need IJ outside building?"): the joint round a
+  column stops at the slab edge and at the building line; it is drawn only where slab meets the column inside.
+- **A pedestal that ends at this floor with a steel column on it** takes the outline with an X, the X kept off the
+  steel profile (user, same markup: "proper pedestal end symbol"); solid lines when its top is above the floor. Legend
+  entry with the top level. Worked example: KHP `khp_ground.pedestal`, `on_beam`, `filled`.
+- **Entrance balconies, landings and ramps get their own supports on the plan** (user, same markup: "add beams support
+  balcony", "add these two column support ramp"): beams down to the next column line, columns under a ramp landing on a
+  floor beam (half filled, FP9.1), the beam moved under them. Not left as "TBC".
 
 ### FP13.4 Upper floor plans [RC §14.3]
 All of FP9 – FP12. Column states change with each floor (FP9.1). Cantilevers, canopies at the level they are cast,

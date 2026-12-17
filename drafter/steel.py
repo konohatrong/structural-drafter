@@ -141,8 +141,100 @@ def slot(sp, c, d, length, S, layer="S-BOLT"):
     line(sp, (c[0] - length / 2 - 1.5 * S, c[1]), (c[0] + length / 2 + 1.5 * S, c[1]), "S-CENT")
 
 
+# ---- connection details (S4.17, user 2026-12-17): cut steel hatched, bolts drawn as the real parts. Axis of the bolt along y
+BOLT_DIMS = {                      # d: across flats, nut height, head height, washer diameter, washer thickness, pitch (ISO metric)
+    12: (18.0, 10.8, 7.5, 24.0, 2.5, 1.75),
+    16: (24.0, 14.8, 10.0, 30.0, 3.0, 2.0),
+    20: (30.0, 18.0, 12.5, 37.0, 3.0, 2.5),
+    24: (36.0, 21.5, 15.0, 44.0, 4.0, 3.0),
+    30: (46.0, 25.6, 18.7, 56.0, 4.0, 3.5),
+}
+
+
+def _grey_layer(name):
+    """made on first use, so a set that does not use these helpers is unchanged"""
+    if name not in doc.layers:
+        doc.layers.add(name, color=8, linetype="Continuous").dxf.lineweight = PEN[8][0]
+        LAYER_LW[name] = PEN[8][0]
+    return name
+
+
+def cut_steel(sp, P, pts, S, way=0, pitch=1.1, islands=()):
+    """45 degree hatch of steel cut by the section, pitch in mm on paper. way 0 / 1: the two directions, for parts that touch.
+    Call it before the outlines are drawn."""
+    return hatch(sp, [P(*q) for q in pts], "ANSI31", pscale("ANSI31", S, pitch), layer=_grey_layer("S-HATCH-STL"),
+                 angle=90.0 * (way % 2), islands=[[P(*q) for q in i] for i in islands])
+
+
+def hex_outline(x, y0, y1, af, lo=True, up=True):
+    """outline of a nut or bolt head on three faces (af = across flats), chamfered 30 degrees at its lower / upper end"""
+    c = af / math.sqrt(3)
+    k = (c - af / 2) * math.tan(math.radians(30))
+    b = [(x - c, y0 + k), (x - af / 2, y0), (x + af / 2, y0), (x + c, y0 + k)] if lo else [(x - c, y0), (x + c, y0)]
+    t = [(x + c, y1 - k), (x + af / 2, y1), (x - af / 2, y1), (x - c, y1 - k)] if up else [(x + c, y1), (x - c, y1)]
+    return b + t
+
+
+def _arc3(x0, x1, ye, ym, n=10):
+    """points of the arc between (x0, ye) and (x1, ye) with its crown at ym"""
+    h, a, xm = ym - ye, (x1 - x0) / 2, (x0 + x1) / 2
+    r = (a * a + h * h) / (2 * h)                                  # signed: the centre is (xm, ym - r)
+    t = math.asin(a / abs(r))
+    return [(xm + abs(r) * math.sin(t * (2 * i / n - 1)), ym - r + r * math.cos(t * (2 * i / n - 1))) for i in range(n + 1)]
+
+
+def hex_side(sp, P, x, y0, y1, af, lo=True, up=True, layer="S-BOLT"):
+    """nut or bolt head from the side: three faces with the chamfer arcs. A head: the chamfer only at its free end"""
+    c = af / math.sqrt(3)
+    k = (c - af / 2) * math.tan(math.radians(30))
+    pline(sp, [P(*q) for q in hex_outline(x, y0, y1, af, lo, up)], layer, close=True)
+    for s in (-1, 1):
+        line(sp, P(x + s * c / 2, y0 + (k if lo else 0)), P(x + s * c / 2, y1 - (k if up else 0)), layer)
+    for on, ye, ym in ((lo, y0 + k, y0), (up, y1 - k, y1)):
+        if on:
+            for a, b in ((-c, -c / 2), (-c / 2, c / 2), (c / 2, c)):
+                pline(sp, [P(*q) for q in _arc3(x + a, x + b, ye, ym)], layer)
+
+
+def hex_end(sp, c, d, layer="S-BOLT", washer=True):
+    """nut end-on at c: hexagon, chamfer circle, bolt, and the washer under it"""
+    af, wd = BOLT_DIMS[d][0], BOLT_DIMS[d][3]
+    r = af / math.sqrt(3)
+    pline(sp, [(c[0] + r * math.cos(math.radians(a)), c[1] + r * math.sin(math.radians(a))) for a in range(0, 360, 60)],
+          layer, close=True)
+    sp.add_circle(c, af / 2, dxfattribs=A(_grey_layer("S-THREAD")))
+    sp.add_circle(c, d / 2, dxfattribs=A(layer))
+    if washer:
+        sp.add_circle(c, wd / 2, dxfattribs=A(layer))
+
+
+def washer_side(sp, P, x, y0, d, layer="S-BOLT"):
+    """round washer of a bolt d from the side, its underside at y0; returns its top"""
+    w, t = BOLT_DIMS[d][3:5]
+    pline(sp, [P(x - w / 2, y0), P(x + w / 2, y0), P(x + w / 2, y0 + t), P(x - w / 2, y0 + t)], layer, close=True)
+    return y0 + t
+
+
+def bolt_shank(sp, P, x, y0, y1, d, S, end=False, thread=True, layer="S-BOLT"):
+    """visible length y0..y1 of a bolt or rod: its edges, the thread turns at 1:2 and larger, a chamfered point at y1 (end)"""
+    ch, p = (0.12 * d if end else 0.0), BOLT_DIMS[d][5]
+    for s in (-1, 1):
+        line(sp, P(x + s * d / 2, y0), P(x + s * d / 2, y1 - ch), layer)
+        if end:
+            line(sp, P(x + s * d / 2, y1 - ch), P(x + s * (d / 2 - ch), y1), layer)
+    if end:
+        line(sp, P(x - d / 2, y1 - ch), P(x + d / 2, y1 - ch), layer)
+        line(sp, P(x - d / 2 + ch, y1), P(x + d / 2 - ch, y1), layer)
+    if thread and S <= 2:
+        y = y0 + 0.4 * p
+        while y + p / 2 < y1 - ch:
+            line(sp, P(x - d / 2, y), P(x + d / 2, y + p / 2), _grey_layer("S-THREAD"))
+            y += p
+
+
 def bolt_side(sp, P, x, y0, y1, d, S, layer="S-BOLT"):
-    """bolt seen from the side through plates y0..y1 (axis along y): shank, head and nut + washer outlines"""
+    """bolt seen from the side through plates y0..y1 (axis along y): shank, head and nut + washer outlines. For views smaller than
+    1:5; in a connection detail use hex_side / washer_side / bolt_shank (S4.17)"""
     hh, nh, w = 0.65 * d, 0.85 * d, 1.7 * d
     line(sp, P(x - d / 2, y0), P(x - d / 2, y1), "S-STL-HIDN")
     line(sp, P(x + d / 2, y0), P(x + d / 2, y1), "S-STL-HIDN")

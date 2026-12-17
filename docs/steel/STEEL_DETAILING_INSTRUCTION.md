@@ -170,6 +170,17 @@ also carry what AISC 303 / D1.1 require of the contract documents:
    `PG 139.8x4.5 (15.01 kg/m)`, `SHS 200 x 200 x 6 (35.82 kg/m)`, `RB20 (2.47 kg/m)`. One function gives the figure
    for the tables and the bill, so they never differ (JIS formula or table, steel S1.6). A bill that already has a
    kg/m column keeps it. Example: BANWA2 TABLES 5 - 8, 10, 11 (`plans\model_data.sect_w`).
+9. **Cross trusses and element marks of a design set** (user, 2026-12-16, KHP markup of the roof truss sheets A1)
+   - "separate truss no. then use mark as single mark along grid A to grid D": a cross truss on one grid line carries
+     **one mark over its whole length**, also where its chords change section from bay to bay, and every truss of
+     another depth has its own number. The span rule of S3.7 stays for long trusses continuous over posts. KHP: CT1 -
+     CT9 on grids 1 - 9 (number = grid), TR1 / TR2 along the building.
+   - "place member marks at every member (member mark in with circle showing truss element) then add table summarize
+     what marks are": every web and every chord bay carries its circled section mark beside it. The marks are plain
+     letters **A, B, C, D ...** (markup of A3, same day: "please use marks as A,B,C,D,.. instead"): top chords, bottom
+     chords, webs, smallest section first. Where the grid lines are letters too, the tables write "LINES A - B" in full.
+     There are **no section-size leaders**; a table "TRUSS ELEMENT MARKS" gives the element, the section with
+     its weight and where it is used. The table is repeated on every elevation sheet from the same function.
 
 ## S4. Graphics (office rules, user 2026-10-03)
 
@@ -188,7 +199,7 @@ Placement of leaders, tags, weld symbols, cutting planes and node dimensions: `A
 1. **Hollow sections**
    - The wall is shown as a fine hidden line (S-STL-WALL, grey ACI 8) in every view, including the 1:50 elevation.
    - A CHS cut in section is its outer and inner circle (S4.15; the solid-filled ring of the 2026-10-03 sets is
-     superseded). Never cross-hatch steel in section (DSC p.94 #12).
+     superseded). In a connection detail the cut wall is hatched (S4.17).
 2. **Centre and work lines**: grey ACI 8, EIT grid linetype (S-GRID).
    - Bolt, hole, slot and anchor-rod centre lines stay on S-CENT, but in a steel set **S-CENT is grey ACI 8, 0.18**
      (`drafter/steel.py`; user rule 2026-10-03).
@@ -212,7 +223,9 @@ Placement of leaders, tags, weld symbols, cutting planes and node dimensions: `A
 5. **Breaks**
    - Hollow sections use the user's pipe break (`chs_break`): one arc and a lens, square to the member axis.
    - A Z break is only for whole views, RC and open sections.
-6. **Hatches**: concrete AR-CONC, grout AR-SAND.
+6. **Hatches**: concrete AR-CONC, grout AR-SAND. AR-CONC is at 0.02 x the view scale (1.0 at 1:50, 2.0 at 1:100): a
+   denser one plots as a grey tone (user, 2026-12-16, KHP S2-07: "proper hatch scale"). Steel cut in a connection
+   detail: 45° hatch (S4.17).
 7. **Welds as seen** (`weld_region`, `weld_bead`, `weld_band`, `weld_branch`)
    - 45° hatch only, spaced at 1/3 of the leg, 0.2 - 0.5 mm plotted.
    - The boundary goes on Defpoints, so it never plots.
@@ -443,6 +456,54 @@ Placement of leaders, tags, weld symbols, cutting planes and node dimensions: `A
       the treads, cage and tube ends of `steel_access` and `jobs/steel_ladder_typical`. Sets drawn before this rule
       (SRT, BANWA2) keep their fills until they are revised.
 
+16. **Truss sections of a design set** (user, 2026-12-16, KHP markup of the roof truss sheets A1)
+    - "add center line to every truss member as grey gridline": every chord, web and upright shows its centre line on
+      S-GRID (S4.2) from work point to work point, at 1:50 and at 1:100.
+    - "dimension between grid bubble" (markup of A3): the grid spacing is dimensioned in a line right under the bubbles on
+      every truss elevation and section, also where a panel dimension line below gives the same length.
+    - "add truss mark which show in this section" (markup of A7): the title of a section names the truss it shows, in both
+      languages, not only the grid: "TRUSS CT9, SECTION ON GRID 9, ...".
+    - "mark truss with callout": a truss that the view cuts end-on is enclosed in a dashed box (S-CALL, short dashes)
+      from under its bottom chord to over the purlin, with an arrow to its mark in a small box. Circles are kept for
+      the element marks.
+    - "hidden wall for light lip c shape?": a lipped channel seen on its web shows its lips behind as hidden lines
+      (S-STL-HIDN), at the lip depth from each edge.
+    - "breakline?" at the purlin ends: a member end drawn without a break line is a real end. Say what it is (ROOF
+      EDGE); use the break line only where the member goes on.
+    - "overlay AR roof plan with grey on top": the AR roof plan lies over the truss plan in grey (edges, walls and text
+      colour 8, sheet ribs colour 9). Comparing the two found the roof step on another grid on the AR plan than on the
+      AR section: compare the AR plan with the AR sections **before** the roof geometry is modelled.
+    - Example: KHP `04 Code\drawings\khp_roof.py` (`centres`, `callout_box`, `place_marks`, `ar_roof`).
+    - **The depth of a truss at a grid is said in words, over the truss**: a leader to the top chord with "TOP OF STEEL +5.413" and
+      "TRUSS DEPTH 663 mm" under it. A bare vertical dimension whose figure falls under the bottom chord is not understood (user,
+      2026-12-17, KHP markup of A20: "what these no. present? roof elevation? then place it properly on top with leader or something
+      that clear understanding what it is").
+
+17. **Connection details: cut steel and bolts drawn as the real parts** (user, 2026-12-17, KHP truss to column joints,
+    markup of A2 - A4; accepted on A5)
+    - **Cut steel is hatched** ("can we have hatch when plate cut? for clear understanding"). Every plate, flange, web and
+      tube wall the section cuts gets a grey 45° hatch (ANSI31, about 1.1 mm pitch at 1:5, 1.6 mm at 1:2, grey ACI 8).
+      Parts that touch are hatched in **opposite directions**, so a stack of plates reads as separate plates. This is for
+      connection details and sections at 1:10 and larger; it replaces the older "never cross-hatch steel" (DSC p.94 #12)
+      there. Elevations, plans and general sections stay without it (S4.15).
+    - Steel seen and not cut is **not** hatched. Bolts, rods, nuts and washers are never hatched, also when the plane runs
+      through their axis. A hole is left clear between the plate edge and the bolt, at its true size.
+    - The hatch is drawn **first** and the outlines after it: a grey hatch boundary over a black outline greys the line.
+    - A sheet with hatched steel carries a small **legend** (steel cut, concrete cut, grout, weld).
+    - **Nuts, bolt heads and washers are real parts** ("can you refine washer detail? not just rectangular block"): the
+      hexagon on three faces with its 30° chamfer arcs, the round washer at its own diameter and thickness, the thread
+      end chamfered. Thread turns are drawn at 1:2 and larger; at 1:5 the two edges are enough. End-on: hexagon, its
+      chamfer circle, the washer and the bolt. The form is the office block (`Technical Standards\Steel Work\Bolts`).
+    - The hexagon, head, washer and thread pitch come from one table (`BOLT_DIMS`). The bolt length covers the grip, every
+      washer, the nuts, the shim and the gap left by a backed-off nut (S8.1). Each nut and washer drawn is counted in the
+      parts table.
+    - **A tube wall keeps its true thickness** ("showing proper wall thickness"): in section as two lines, hatched
+      between them where the wall is at least about 1 mm on paper (3.2 mm at 1:2, not at 1:5), in a plan cut through the tube as its two wall lines, outer 0.35 and inner fine.
+    - The bolt detail is drawn at **1:2**, beside the 1:5 sections, with a callout from the section it enlarges.
+    - Helpers: `steel.cut_steel`, `hex_side`, `hex_end`, `washer_side`, `bolt_shank`, `BOLT_DIMS`. `bolt_side` stays as the
+      plain outline for views smaller than 1:5.
+    - Example: KHP S2-12, S2-13 (`04 Code\drawings\khp_joints.py`: `stack`, `top_part`, `det_j1`, `det_j2`).
+
 ## S5. Weld symbols (AWS A2.4; DSC p.115-127, DG21 Fig 3-36)
 
 1. **Every weld gets a symbol.** Never write "FILLET ALL ROUND" in a note (DSC p.95 #42). Symbols are drawn with
@@ -559,6 +620,34 @@ Placement of leaders, tags, weld symbols, cutting planes and node dimensions: `A
    - Check the post wall under the chord force (face plastification) and the width: a chord wider than the post
      cannot be cut onto its face.
    - Example: BANWA2 S-205 details 6, 7 (`plans/post_joints.py`), `model_data.purlin_rows`.
+9. **Truss on a column top: the double-plate joint** (user, 2026-12-17, KHP S2-11 - S2-13 A5: "double plate connection one
+   pre-installed with truss another install on top of rc column (embedded plate) and steel column (end plate) after that
+   fasten plate together with bolts")
+   - **Upper plate** shop-welded under the truss chords. **Lower plate** on the column: an end plate shop-welded on a steel
+     column, a plate on grout on an RC column. The two plates lie face to face and are bolted on site. One joint type per
+     column material, one hole pattern each.
+   - **No packer** between the plates ("remove packer"). The level is set under the lower plate; a full-size shim only
+     where a plate is found low.
+   - **RC column: the rods are cast in first, the plate comes after** ("we will pre-install anchor then place the plate
+     after no need for anchor connector"): rods in one piece, set by a template, no coupling nuts and no plate in the pour.
+     The lower plate goes over the rods on **levelling nuts and 30 mm non-shrink grout** (accepted: "Yes, keep grout"),
+     with grout holes in the plate. The top of concrete is given on the column drawing = plate underside - grout.
+   - The rods lap with the column bars. Ties close the column top round the rods and the bars; check the rod lap, the
+     side-face blowout and the rod bending over the grout. Place the rods clear of the column bars and the tie hooks.
+   - **A joint modelled as a pin must be able to turn**: the first nut is run tight, turned back by the amount the calc
+     gives and locked with the second. The calc compares this play with the bolt stretch the rotation needs. The note says
+     so, and says not to tighten.
+   - Oversized holes in the plate, with a washer plate (hole = bolt + 2 mm) welded to the upper plate after the truss is
+     set, so the bolts take the shear. A round washer under the nuts, and under the bolt head.
+   - Check the bare chord wall over the plate edge and the chord width against the bolts: a chord wider than the bolt
+     spacing allows has to be reduced at the column.
+   - **Draw the joint that was asked for** ("we target for connection truss to column only"): what it needs from the
+     neighbours is a short list "NEEDED FROM THE TRUSS", not extra details. The calc stays out of the drawing ("no need for
+     calculation note in drawing"); the joint table gives the largest factored uplift, down force and shear.
+   - Set content: key plan with a joint mark at every column, joint table, parts table, notes in order of the work; then
+     per joint type two sections and the plan on the upper plate, each loose plate, the column top cut at a tie (RC), and
+     the 1:2 bolt detail.
+   - Example and calc: KHP `04 Code\calc\column_joint.py`, `04 Code\drawings\khp_joints.py`.
 
 ## S8. Bolts and anchor rods
 
@@ -693,7 +782,11 @@ The build enforces a clean layout (exit code 1 on any `!!`). Before sending a se
 - every detail callout resolves to a detail on the sheet it names (S4.10, SYMBOLS.md rule 3);
 - joints from a concentric model: e per type, gaps, β and the K3.1A limits tabulated, and the joint strength checked on
   the current forces or listed as open (S2.10);
-- posts through a truss: 50 mm above the top chord, capped, the purlin beside the post (S7.8).
+- posts through a truss: 50 mm above the top chord, capped, the purlin beside the post (S7.8);
+- connection details: cut steel hatched, touching plates opposite ways, legend on the sheet; nuts and washers drawn as
+  real parts and all counted in the parts table; the bolt length covers every washer and shim drawn (S4.17, S8.1);
+- truss on a column: no packer, rods cast in before the plate, top of concrete given, pin joint with its nuts backed off
+  and locked (S7.9).
 
 ## S11. Where it is implemented (SRT)
 
@@ -703,7 +796,7 @@ The build enforces a clean layout (exit code 1 on any `!!`). Before sending a se
 | Weld zones and legs | `calc_truss.dihedral`, `branch_weld`, `weld_leg`, `leg_std`, `j24_min` |
 | Splice, knife plate, support, bolt length | `flange_splice`, `loose_diagonal`, `support`, `bolt_length`, `l_end_req` |
 | Marks | `srt_engine._web_marks`, `CHORD_MARK`, `CHORD_LEN` |
-| Symbols and graphics | `drafter/steel.py`: `weld`, `weld_region` / `weld_band` / `weld_bead`, `cutmark`, `chs_break`, `break_point`, `chs_section`, `hole`, `slot`, `bolt_side`, `place_tag` / `tag`, `detail_callout`, `wp_mark`; `srt_engine`: `chord`, `branch`, `weld_branch` / `branch_zones` |
+| Symbols and graphics | `drafter/steel.py`: `weld`, `weld_region` / `weld_band` / `weld_bead`, `cutmark`, `chs_break`, `break_point`, `chs_section`, `hole`, `slot`, `bolt_side`, `cut_steel`, `hex_side` / `hex_end`, `washer_side`, `bolt_shank` (S4.17), `place_tag` / `tag`, `detail_callout`, `wp_mark`; `srt_engine`: `chord`, `branch`, `weld_branch` / `branch_zones` |
 | Fly braces | `calc_truss.fly_brace`, `FB_*` constants, `ANGLES`; `srt_sheets._fb`, `angle_strip`, `hide_under`, `cross_section`, `fb_lug`, `fb_purlin` |
 | Leader engine | `td_engine.LEADER_ORTH`, `ORTH_RISE`, `ORTH_LEG_MIN`, `BOLT_RING_K`, `WRAP_UNITS` (`drafter.fonts.wrap(keep_units=True)`) |
 | Views and tables | `srt_sheets`: `node_detail` (set-out, symbols), `branch_weld_detail`, `camber_diagram`, `bearing_elev`, `anchor_rod`, `base_plans`, `loose_conn` (`behind`), tables 1-6 |

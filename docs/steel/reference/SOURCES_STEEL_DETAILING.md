@@ -287,7 +287,8 @@ Read method: text pulled with PyMuPDF for all 92 pages, and every figure-heavy p
 - #10: **Sections look to the left or toward the bottom of the sheet**; avoid looking up or to the right
   (p.94).
 - #11: **Section views keep the orientation of the cutting plane and are not rotated 90 deg** (p.94).
-- #12: **Never cross-hatch elements of sectional views** (p.94).
+- #12: **Never cross-hatch elements of sectional views** (p.94). Office rule since 2026-12-17: cut steel **is** hatched in
+  connection details (instruction S4.17).
 - #13: **Detail anchor rods, base and setting plates, grillages and embedded items first** (p.94).
 - #14: **Avoid one-hole structural connections**, except for rod bracing (p.94).
 - #15: **Re-entrant cuts** (copes, gusset notches) are drawn with the **radius shown** (p.94).
@@ -767,7 +768,7 @@ Read method: text pulled with PyMuPDF for all 92 pages, and every figure-heavy p
 12. Mixing bolt grades in one diameter (p.95 #45).
 13. Lock washers on HS bolts (p.97 #52).
 14. Washers or slot washers not shown (p.104).
-15. Cross-hatched steel in sections, or sections rotated or looking right (p.94 #10-12).
+15. Cross-hatched steel in sections (the office hatches it in connection details, S4.17), or sections rotated or looking right (p.94 #10-12).
 16. Moving members off the WP without EOR approval (p.88).
 17. A weld length shorter than effective length + 2w of available material (p.89).
 18. Ignoring the chord elongation and camber loss at the truss bearing (pp.92-93).

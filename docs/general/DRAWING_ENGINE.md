@@ -215,7 +215,9 @@ Off by default, so a set that does not set them is unchanged. SRT sets both.
   `DRAFTER_LANG=collect` builds the English set and records every string it writes (labels and paragraphs apart) to
   `DRAFTER_I18N_DUMP`, the list to translate; a Thai build writes the strings it left in English to
   `DRAFTER_I18N_MISSING`. Off, the output is byte-identical (standard sets and NSO checked by DXF diff, 07/12/2026).
-  Text written past `text()` (an imported block's TEXT, e.g. NSO's TABLE 1 fill) calls `i18n.draw` itself.
+  Text written past `text()` (an imported block's TEXT, e.g. NSO's TABLE 1 fill) calls `i18n.draw` itself; so does a
+  dimension text with words ("5 PANELS @ 1000 = <>", KHP `khp_roof.hdim`: `cad_thai(i18n.tr(t))`), which is not in the
+  missing list: search the Thai DXF for English words left over.
 
 Without `LEADER_ORTH` the leader form is chosen per target (the R2 rule): a target on a vertical line, a corner, a dot
 or an area gets one horizontal leader at its height; a target on a horizontal line gets the inclined 45° / 60° leg
