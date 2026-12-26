@@ -1,0 +1,14 @@
+{
+  "name": "ideastatica-skills",
+  "description": "Agent skills and Claude plugins from IDEA StatiCa for automating structural steel and concrete design workflows.",
+  "owner": {
+    "name": "IDEA StatiCa"
+  },
+  "plugins": [
+    {
+      "name": "ideastatica",
+      "source": "./plugins/ideastatica",
+      "description": "Skills for automating IDEA StatiCa products through their APIs, starting with the Connection REST API."
+    }
+  ]
+}
